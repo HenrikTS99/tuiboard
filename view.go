@@ -7,6 +7,13 @@ import (
 	"charm.land/lipgloss/v2"
 )
 
+var (
+	inactiveBorder = lipgloss.Color("240")
+	inactiveTitle  = lipgloss.Color("245")
+	activeAccent   = lipgloss.Color("212")
+	activeTask     = lipgloss.Color("117")
+)
+
 func (m model) View() tea.View {
 	content := m.baseStyle.
 		Render(
@@ -33,20 +40,44 @@ func (m model) boardView() string {
 func (m model) columnView(i int) string {
 	col := m.board.Columns[i]
 
-	lines := []string{col.Title}
+	const columnWidth = 30
+	const columnInnerWidth = columnWidth - 4
+
+	block := m.baseStyle.
+		Border(lipgloss.RoundedBorder()).
+		BorderForeground(inactiveBorder).
+		Padding(0, 1).
+		Width(columnWidth).
+		Height(10)
+
+	titleStyle := m.baseStyle.
+		Foreground(inactiveTitle).
+		Bold(true).
+		Width(columnInnerWidth).
+		Align(lipgloss.Center).
+		Border(lipgloss.NormalBorder(), false, false, true, false).
+		BorderForeground(inactiveBorder)
+
+	if i == m.colIndex {
+		block = block.BorderForeground(activeAccent)
+		titleStyle = titleStyle.
+			Foreground(activeAccent)
+	}
+
+	lines := []string{
+		titleStyle.Render(col.Title),
+	}
 
 	for taskIndex, task := range col.Tasks {
 		line := task.Title
 		if i == m.colIndex && taskIndex == m.taskIndex {
-			line = m.baseStyle.Bold(true).Render("> " + line)
+			line = m.baseStyle.
+				Bold(true).
+				Foreground(activeTask).
+				Render("> " + line)
 		}
 		lines = append(lines, line)
 	}
 
-	block := m.baseStyle.
-		Border(lipgloss.RoundedBorder()).
-		Padding(0, 1).
-		Width(30).
-		Height(10)
 	return block.Render(strings.Join(lines, "\n"))
 }
