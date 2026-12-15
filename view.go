@@ -20,6 +20,8 @@ func (m model) View() tea.View {
 			lipgloss.JoinVertical(lipgloss.Left,
 				m.headerView(),
 				m.boardView(),
+				"",
+				m.footerView(),
 			),
 		)
 	return tea.NewView(content)
@@ -80,4 +82,18 @@ func (m model) columnView(i int) string {
 	}
 
 	return block.Render(strings.Join(lines, "\n"))
+}
+
+func (m model) footerView() string {
+	labelStyle := m.baseStyle.Bold(true).Foreground(activeAccent)
+	helpStyle := m.baseStyle.Foreground(inactiveTitle)
+
+	switch m.mode {
+	case modeAddTask:
+		return labelStyle.Render("New task:") + "\n" +
+			m.input.View() + "\n\n" +
+			helpStyle.Render("Enter: save | Esc: cancel")
+	default:
+		return helpStyle.Render("a add  ctrl+c quit")
+	}
 }

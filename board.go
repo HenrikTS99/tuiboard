@@ -43,3 +43,16 @@ func createTask(title string) Task {
 		Description: "desc",
 	}
 }
+
+func (b *Board) addTask(title string, colIndex int) int {
+	if colIndex < 0 || colIndex >= len(b.Columns) {
+		return -1
+	}
+
+	task := Task{
+		Title:       title,
+		Description: "desc",
+	}
+	b.Columns[colIndex].Tasks = append(b.Columns[colIndex].Tasks, task)
+	return len(b.Columns[colIndex].Tasks) - 1
+}
