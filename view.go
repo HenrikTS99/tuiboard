@@ -97,8 +97,11 @@ func (m model) footerView() string {
 		return labelStyle.Render("Edit task:") + "\n" +
 			m.input.View() + "\n\n" +
 			helpStyle.Render("Enter: save | Esc: cancel")
+	case modeConfirmDelete:
+		title := m.board.Columns[m.colIndex].Tasks[m.taskIndex].Title
+		return labelStyle.Render("Delete task? ") + title + "\n\n" + helpStyle.Render("y/enter: delete | n/esc: cancel")
 
 	default:
-		return helpStyle.Render("a: add, e: edit, ctrl+c: quit")
+		return helpStyle.Render("a: add, e: edit, d: delete, ctrl+c: quit")
 	}
 }

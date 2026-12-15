@@ -71,3 +71,16 @@ func (b *Board) editTask(title string, colIndex, taskIndex int) bool {
 	b.Columns[colIndex].Tasks[taskIndex].Title = title
 	return true
 }
+
+func (b *Board) deleteTask(colIndex, taskIndex int) bool {
+	if colIndex < 0 || colIndex >= len(b.Columns) {
+		return false
+	}
+	tasks := b.Columns[colIndex].Tasks
+	if taskIndex < 0 || taskIndex >= len(tasks) {
+		return false
+	}
+	// delete task in taskIndex
+	b.Columns[colIndex].Tasks = append(tasks[:taskIndex], tasks[taskIndex+1:]...)
+	return true
+}

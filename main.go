@@ -16,6 +16,7 @@ const (
 	modeNormal mode = iota
 	modeAddTask
 	modeEditTask
+	modeConfirmDelete
 )
 
 type model struct {
@@ -56,6 +57,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateNormal(msg)
 		case modeAddTask, modeEditTask:
 			return m.updateForm(msg)
+		case modeConfirmDelete:
+			return m.updateConfirmDelete(msg)
 		}
 	}
 
@@ -107,11 +110,13 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 		m.taskClampIndex()
 
+	// add task
 	case "a":
 		m.mode = modeAddTask
 		m.input.SetValue("")
 		return m, m.input.Focus()
 
+	// edit task
 	case "e":
 		tasks := m.board.Columns[m.colIndex].Tasks
 		if len(tasks) == 0 || m.taskIndex >= len(tasks) {
@@ -120,6 +125,16 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.mode = modeEditTask
 		m.input.SetValue(m.board.Columns[m.colIndex].Tasks[m.taskIndex].Title)
 		return m, m.input.Focus()
+
+	// delete task (ask for confirmation)
+	case "d":
+		tasks := m.board.Columns[m.colIndex].Tasks
+		if len(tasks) == 0 {
+			return m, nil
+		}
+		m.mode = modeConfirmDelete
+		return m, nil
+
 	}
 	return m, nil
 }
@@ -168,6 +183,23 @@ func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	m.input, cmd = m.input.Update(msg)
 	return m, cmd
+}
+
+func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	switch msg.String() {
+	case "esc", "n":
+		m.mode = modeNormal
+		return m, nil
+	case "ctrl+c":
+		return m, tea.Quit
+
+	case "enter", "y":
+		m.board.deleteTask(m.colIndex, m.taskIndex)
+		m.taskClampIndex()
+		m.mode = modeNormal
+		return m, nil
+	}
+	return m, nil
 }
 
 func main() {
