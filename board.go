@@ -58,14 +58,7 @@ func (b *Board) addTask(title string, colIndex int) int {
 }
 
 func (b *Board) editTask(title string, colIndex, taskIndex int) bool {
-	if colIndex < 0 || colIndex >= len(b.Columns) {
-		return false
-	}
-	tasks := b.Columns[colIndex].Tasks
-	if taskIndex < 0 || taskIndex >= len(tasks) {
-		return false
-	}
-	if title == "" {
+	if !b.validTaskIndex(colIndex, taskIndex) || title == "" {
 		return false
 	}
 	b.Columns[colIndex].Tasks[taskIndex].Title = title
@@ -73,14 +66,19 @@ func (b *Board) editTask(title string, colIndex, taskIndex int) bool {
 }
 
 func (b *Board) deleteTask(colIndex, taskIndex int) bool {
+	if !b.validTaskIndex(colIndex, taskIndex) {
+		return false
+	}
+	tasks := b.Columns[colIndex].Tasks
+	// delete task in taskIndex
+	b.Columns[colIndex].Tasks = append(tasks[:taskIndex], tasks[taskIndex+1:]...)
+	return true
+}
+
+func (b *Board) validTaskIndex(colIndex, taskIndex int) bool {
 	if colIndex < 0 || colIndex >= len(b.Columns) {
 		return false
 	}
 	tasks := b.Columns[colIndex].Tasks
-	if taskIndex < 0 || taskIndex >= len(tasks) {
-		return false
-	}
-	// delete task in taskIndex
-	b.Columns[colIndex].Tasks = append(tasks[:taskIndex], tasks[taskIndex+1:]...)
-	return true
+	return taskIndex >= 0 && taskIndex < len(tasks)
 }
