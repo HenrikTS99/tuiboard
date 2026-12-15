@@ -56,3 +56,18 @@ func (b *Board) addTask(title string, colIndex int) int {
 	b.Columns[colIndex].Tasks = append(b.Columns[colIndex].Tasks, task)
 	return len(b.Columns[colIndex].Tasks) - 1
 }
+
+func (b *Board) editTask(title string, colIndex, taskIndex int) bool {
+	if colIndex < 0 || colIndex >= len(b.Columns) {
+		return false
+	}
+	tasks := b.Columns[colIndex].Tasks
+	if taskIndex < 0 || taskIndex >= len(tasks) {
+		return false
+	}
+	if title == "" {
+		return false
+	}
+	b.Columns[colIndex].Tasks[taskIndex].Title = title
+	return true
+}

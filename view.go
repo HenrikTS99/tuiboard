@@ -93,7 +93,12 @@ func (m model) footerView() string {
 		return labelStyle.Render("New task:") + "\n" +
 			m.input.View() + "\n\n" +
 			helpStyle.Render("Enter: save | Esc: cancel")
+	case modeEditTask:
+		return labelStyle.Render("Edit task:") + "\n" +
+			m.input.View() + "\n\n" +
+			helpStyle.Render("Enter: save | Esc: cancel")
+
 	default:
-		return helpStyle.Render("a add  ctrl+c quit")
+		return helpStyle.Render("a: add, e: edit, ctrl+c: quit")
 	}
 }

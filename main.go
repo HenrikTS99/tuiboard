@@ -93,6 +93,15 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.mode = modeAddTask
 		m.input.SetValue("")
 		return m, m.input.Focus()
+
+	case "e":
+		tasks := m.board.Columns[m.colIndex].Tasks
+		if len(tasks) == 0 || m.taskIndex >= len(tasks) {
+			return m, nil
+		}
+		m.mode = modeEditTask
+		m.input.SetValue(m.board.Columns[m.colIndex].Tasks[m.taskIndex].Title)
+		return m, m.input.Focus()
 	}
 	return m, nil
 }
@@ -111,8 +120,14 @@ func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		if title == "" {
 			return m, nil
 		}
-		if idx := m.board.addTask(title, m.colIndex); idx >= 0 {
-			m.taskIndex = idx
+
+		switch m.mode {
+		case modeAddTask:
+			if idx := m.board.addTask(title, m.colIndex); idx >= 0 {
+				m.taskIndex = idx
+			}
+		case modeEditTask:
+			m.board.editTask(title, m.colIndex, m.taskIndex)
 		}
 		m.mode = modeNormal
 		m.input.Blur()
