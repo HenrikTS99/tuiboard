@@ -19,6 +19,15 @@ const (
 	modeConfirmDelete
 )
 
+type direction int
+
+const (
+	moveLeft direction = iota
+	moveRight
+	moveUp
+	moveDown
+)
+
 type model struct {
 	board     Board
 	colIndex  int
@@ -110,6 +119,28 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 		m.taskClampIndex()
 
+	// move task
+	case "shift+l", "shift+right":
+		if colIndex, taskIndex, ok := m.board.moveTask(m.colIndex, m.taskIndex, moveRight); ok {
+			m.colIndex = colIndex
+			m.taskIndex = taskIndex
+		}
+	case "shift+h", "shift+left":
+		if colIndex, taskIndex, ok := m.board.moveTask(m.colIndex, m.taskIndex, moveLeft); ok {
+			m.colIndex = colIndex
+			m.taskIndex = taskIndex
+		}
+	case "shift+k", "shift+up":
+		if colIndex, taskIndex, ok := m.board.moveTask(m.colIndex, m.taskIndex, moveUp); ok {
+			m.colIndex = colIndex
+			m.taskIndex = taskIndex
+		}
+	case "shift+j", "shift+down":
+		if colIndex, taskIndex, ok := m.board.moveTask(m.colIndex, m.taskIndex, moveDown); ok {
+			m.colIndex = colIndex
+			m.taskIndex = taskIndex
+		}
+
 	// add task
 	case "a":
 		m.mode = modeAddTask
@@ -129,7 +160,7 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	// delete task (ask for confirmation)
 	case "d":
 		tasks := m.board.Columns[m.colIndex].Tasks
-		if len(tasks) == 0 {
+		if len(tasks) == 0 || m.taskIndex >= len(tasks) {
 			return m, nil
 		}
 		m.mode = modeConfirmDelete

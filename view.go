@@ -102,6 +102,6 @@ func (m model) footerView() string {
 		return labelStyle.Render("Delete task? ") + title + "\n\n" + helpStyle.Render("y/enter: delete | n/esc: cancel")
 
 	default:
-		return helpStyle.Render("a: add, e: edit, d: delete, ctrl+c: quit")
+		return helpStyle.Render("a: add, e: edit, d: delete, shift+h/j/k/l: move task, ctrl+c: quit")
 	}
 }

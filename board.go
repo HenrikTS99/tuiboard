@@ -44,6 +44,62 @@ func createTask(title string) Task {
 	}
 }
 
+func (b *Board) moveTask(colIndex, taskIndex int, dir direction) (newCol, newTask int, ok bool) {
+	if !b.validTaskIndex(colIndex, taskIndex) {
+		return 0, 0, false
+	}
+	tasks := b.Columns[colIndex].Tasks
+	last := len(tasks) - 1
+
+	switch dir {
+	case moveLeft, moveRight:
+		destCol := colIndex - 1
+		if dir == moveRight {
+			destCol = colIndex + 1
+		}
+		if destCol < 0 {
+			destCol = len(b.Columns) - 1
+		} else if destCol >= len(b.Columns) {
+			destCol = 0
+		}
+		if destCol == colIndex {
+			return 0, 0, false
+		}
+
+		task := tasks[taskIndex]
+		b.Columns[destCol].Tasks = append(b.Columns[destCol].Tasks, task)
+		b.deleteTask(colIndex, taskIndex)
+		return destCol, len(b.Columns[destCol].Tasks) - 1, true
+
+	case moveUp:
+		if len(tasks) <= 1 {
+			return 0, 0, false
+		}
+		if taskIndex == 0 {
+			b.Columns[colIndex].Tasks = append(tasks[1:], tasks[0])
+			return colIndex, last, true
+		}
+		// switch pos, go reads both values before writing: no temp var needed
+		tasks[taskIndex], tasks[taskIndex-1] = tasks[taskIndex-1], tasks[taskIndex]
+		return colIndex, taskIndex - 1, true
+
+	case moveDown:
+		if len(tasks) <= 1 {
+			return 0, 0, false
+		}
+		if taskIndex == last {
+			// wraps last task to the front of the column
+			b.Columns[colIndex].Tasks = append([]Task{tasks[last]}, tasks[:last]...)
+			return colIndex, 0, true
+		}
+		// switch pos
+		tasks[taskIndex], tasks[taskIndex+1] = tasks[taskIndex+1], tasks[taskIndex]
+		return colIndex, taskIndex + 1, true
+
+	}
+	return 0, 0, false
+}
+
 func (b *Board) addTask(title string, colIndex int) int {
 	if colIndex < 0 || colIndex >= len(b.Columns) {
 		return -1
