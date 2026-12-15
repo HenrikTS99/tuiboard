@@ -73,21 +73,39 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 
 	case "up", "k":
+		tasks := m.board.Columns[m.colIndex].Tasks
+		if len(tasks) == 0 {
+			return m, nil
+		}
 		if m.taskIndex > 0 {
 			m.taskIndex--
+		} else {
+			m.taskIndex = len(tasks) - 1
 		}
 	case "down", "j":
-		if m.taskIndex < len(m.board.Columns[m.colIndex].Tasks)-1 {
+		tasks := m.board.Columns[m.colIndex].Tasks
+		if len(tasks) == 0 {
+			return m, nil
+		}
+		if m.taskIndex < len(tasks)-1 {
 			m.taskIndex++
+		} else {
+			m.taskIndex = 0
 		}
 	case "left", "h":
 		if m.colIndex > 0 {
 			m.colIndex--
+		} else {
+			m.colIndex = len(m.board.Columns) - 1
 		}
+		m.taskClampIndex()
 	case "right", "l":
 		if m.colIndex < len(m.board.Columns)-1 {
 			m.colIndex++
+		} else {
+			m.colIndex = 0
 		}
+		m.taskClampIndex()
 
 	case "a":
 		m.mode = modeAddTask
@@ -104,6 +122,20 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, m.input.Focus()
 	}
 	return m, nil
+}
+
+func (m *model) taskClampIndex() {
+	tasks := m.board.Columns[m.colIndex].Tasks
+	if len(tasks) == 0 {
+		m.taskIndex = 0
+		return
+	}
+	if m.taskIndex >= len(tasks) {
+		m.taskIndex = len(tasks) - 1
+	}
+	if m.taskIndex < 0 {
+		m.taskIndex = 0
+	}
 }
 
 func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
