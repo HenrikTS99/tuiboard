@@ -132,25 +132,25 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.taskClampIndex()
 
 	// move task
-	case "shift+l", "shift+right":
+	case "L", "shift+right":
 		if colIndex, taskIndex, ok := m.board.moveTask(m.colIndex, m.taskIndex, moveRight); ok {
 			m.colIndex = colIndex
 			m.taskIndex = taskIndex
 			m.persist()
 		}
-	case "shift+h", "shift+left":
+	case "H", "shift+left":
 		if colIndex, taskIndex, ok := m.board.moveTask(m.colIndex, m.taskIndex, moveLeft); ok {
 			m.colIndex = colIndex
 			m.taskIndex = taskIndex
 			m.persist()
 		}
-	case "shift+k", "shift+up":
+	case "K", "shift+up":
 		if colIndex, taskIndex, ok := m.board.moveTask(m.colIndex, m.taskIndex, moveUp); ok {
 			m.colIndex = colIndex
 			m.taskIndex = taskIndex
 			m.persist()
 		}
-	case "shift+j", "shift+down":
+	case "J", "shift+down":
 		if colIndex, taskIndex, ok := m.board.moveTask(m.colIndex, m.taskIndex, moveDown); ok {
 			m.colIndex = colIndex
 			m.taskIndex = taskIndex
