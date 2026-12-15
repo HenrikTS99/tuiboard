@@ -34,24 +34,36 @@ type model struct {
 	taskIndex int
 	mode      mode
 	input     textinput.Model
+	storePath string
+	status    string
 
 	baseStyle lipgloss.Style
 }
 
-func initialModel() model {
+func initialModel() (model, error) {
 	ti := textinput.New()
 	ti.Placeholder = "Task title"
 	ti.CharLimit = 120
 	ti.Prompt = "> "
 
+	path, err := dataFilePath()
+	if err != nil {
+		return model{}, err
+	}
+	board, err := loadBoard(path)
+	if err != nil {
+		return model{}, err
+	}
+
 	return model{
-		board:     initialBoard(),
+		board:     board,
 		colIndex:  0,
 		taskIndex: 0,
 		mode:      modeNormal,
 		input:     ti,
 		baseStyle: lipgloss.NewStyle(),
-	}
+		storePath: path,
+	}, nil
 }
 
 func (m model) Init() tea.Cmd {
@@ -124,21 +136,25 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		if colIndex, taskIndex, ok := m.board.moveTask(m.colIndex, m.taskIndex, moveRight); ok {
 			m.colIndex = colIndex
 			m.taskIndex = taskIndex
+			m.persist()
 		}
 	case "shift+h", "shift+left":
 		if colIndex, taskIndex, ok := m.board.moveTask(m.colIndex, m.taskIndex, moveLeft); ok {
 			m.colIndex = colIndex
 			m.taskIndex = taskIndex
+			m.persist()
 		}
 	case "shift+k", "shift+up":
 		if colIndex, taskIndex, ok := m.board.moveTask(m.colIndex, m.taskIndex, moveUp); ok {
 			m.colIndex = colIndex
 			m.taskIndex = taskIndex
+			m.persist()
 		}
 	case "shift+j", "shift+down":
 		if colIndex, taskIndex, ok := m.board.moveTask(m.colIndex, m.taskIndex, moveDown); ok {
 			m.colIndex = colIndex
 			m.taskIndex = taskIndex
+			m.persist()
 		}
 
 	// add task
@@ -168,6 +184,14 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 	}
 	return m, nil
+}
+
+func (m *model) persist() {
+	if err := saveBoard(m.storePath, m.board); err != nil {
+		m.status = "save failed: " + err.Error()
+	} else {
+		m.status = ""
+	}
 }
 
 func (m *model) taskClampIndex() {
@@ -203,9 +227,13 @@ func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		case modeAddTask:
 			if idx := m.board.addTask(title, m.colIndex); idx >= 0 {
 				m.taskIndex = idx
+				m.persist()
 			}
+
 		case modeEditTask:
-			m.board.editTask(title, m.colIndex, m.taskIndex)
+			if m.board.editTask(title, m.colIndex, m.taskIndex) {
+				m.persist()
+			}
 		}
 		m.mode = modeNormal
 		m.input.Blur()
@@ -225,8 +253,10 @@ func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 
 	case "enter", "y":
-		m.board.deleteTask(m.colIndex, m.taskIndex)
-		m.taskClampIndex()
+		if m.board.deleteTask(m.colIndex, m.taskIndex) {
+			m.taskClampIndex()
+			m.persist()
+		}
 		m.mode = modeNormal
 		return m, nil
 	}
@@ -234,7 +264,12 @@ func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 }
 
 func main() {
-	p := tea.NewProgram(initialModel())
+	m, err := initialModel()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	p := tea.NewProgram(m)
 	if _, err := p.Run(); err != nil {
 		fmt.Printf("Error: %v", err)
 		os.Exit(1)

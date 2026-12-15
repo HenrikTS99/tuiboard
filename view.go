@@ -87,21 +87,31 @@ func (m model) columnView(i int) string {
 func (m model) footerView() string {
 	labelStyle := m.baseStyle.Bold(true).Foreground(activeAccent)
 	helpStyle := m.baseStyle.Foreground(inactiveTitle)
+	statusStyle := m.baseStyle.Foreground(lipgloss.Color("196"))
 
+	var content string
 	switch m.mode {
 	case modeAddTask:
-		return labelStyle.Render("New task:") + "\n" +
+		content = labelStyle.Render("New task:") + "\n" +
 			m.input.View() + "\n\n" +
 			helpStyle.Render("Enter: save | Esc: cancel")
+
 	case modeEditTask:
-		return labelStyle.Render("Edit task:") + "\n" +
+		content = labelStyle.Render("Edit task:") + "\n" +
 			m.input.View() + "\n\n" +
 			helpStyle.Render("Enter: save | Esc: cancel")
+
 	case modeConfirmDelete:
 		title := m.board.Columns[m.colIndex].Tasks[m.taskIndex].Title
-		return labelStyle.Render("Delete task? ") + title + "\n\n" + helpStyle.Render("y/enter: delete | n/esc: cancel")
+		content = labelStyle.Render("Delete task? ") + title + "\n\n" + helpStyle.Render("y/enter: delete | n/esc: cancel")
 
 	default:
-		return helpStyle.Render("a: add, e: edit, d: delete, shift+h/j/k/l: move task, ctrl+c: quit")
+		content = helpStyle.Render("a: add, e: edit, d: delete, shift+h/j/k/l: move task, ctrl+c: quit")
 	}
+
+	if m.status != "" {
+		content += "\n" + statusStyle.Render(m.status)
+	}
+
+	return content
 }
