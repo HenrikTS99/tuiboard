@@ -29,7 +29,7 @@ func dataFilePath() (string, error) {
 func defaultStore() Store {
 	return Store{
 		Current: 0,
-		Boards:  []Board{initialBoard()},
+		Boards:  []Board{initialBoard("Board 1")},
 	}
 }
 

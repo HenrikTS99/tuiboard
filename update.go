@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strconv"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -16,6 +17,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateForm(msg)
 		case modeConfirmDeleteTask, modeConfirmDeleteColumn:
 			return m.updateConfirmDelete(msg)
+		case modeBoardPicker:
+			return m.updateBoardPicker(msg)
 		}
 	}
 
@@ -157,6 +160,12 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 		m.mode = modeConfirmDeleteColumn
 		return m, nil
+
+	// board picker
+	case "b":
+		m.mode = modeBoardPicker
+		m.pickerIndex = m.boardIndex
+		return m, nil
 	}
 	return m, nil
 }
@@ -239,4 +248,52 @@ func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	return m, nil
+}
+
+func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	switch msg.String() {
+	case "esc":
+		m.mode = modeNormal
+		return m, nil
+	case "ctrl+c":
+		return m, tea.Quit
+
+	case "enter":
+		m.boardIndex = m.pickerIndex
+		m.colIndex = 0
+		m.taskIndex = 0
+		m.persist()
+		m.mode = modeNormal
+		return m, nil
+
+	case "up", "k":
+		if len(m.boards) == 0 {
+			return m, nil
+		}
+		if m.pickerIndex > 0 {
+			m.pickerIndex--
+		} else {
+			m.pickerIndex = len(m.boards) - 1
+		}
+	case "down", "j":
+		if len(m.boards) == 0 {
+			return m, nil
+		}
+		if m.pickerIndex < len(m.boards)-1 {
+			m.pickerIndex++
+		} else {
+			m.pickerIndex = 0
+		}
+	case "a":
+		m.boards = append(m.boards, initialBoard("Board "+strconv.Itoa(len(m.boards)+1)))
+		m.boardIndex = len(m.boards) - 1
+		m.colIndex = 0
+		m.taskIndex = 0
+		m.persist()
+		m.mode = modeNormal
+	}
+
+	var cmd tea.Cmd
+	m.input, cmd = m.input.Update(msg)
+	return m, cmd
 }

@@ -16,6 +16,7 @@ const (
 	modeAddColumn
 	modeRenameColumn
 	modeConfirmDeleteColumn
+	modeBoardPicker
 )
 
 type direction int
@@ -28,14 +29,15 @@ const (
 )
 
 type model struct {
-	boards     []Board
-	boardIndex int
-	colIndex   int
-	taskIndex  int
-	mode       mode
-	input      textinput.Model
-	storePath  string
-	status     string
+	boards      []Board
+	boardIndex  int
+	pickerIndex int // index for boardPicker
+	colIndex    int
+	taskIndex   int
+	mode        mode
+	input       textinput.Model
+	storePath   string
+	status      string
 
 	baseStyle lipgloss.Style
 }
@@ -56,14 +58,15 @@ func initialModel() (model, error) {
 	}
 
 	return model{
-		boards:     store.Boards,
-		boardIndex: store.Current,
-		colIndex:   0,
-		taskIndex:  0,
-		mode:       modeNormal,
-		input:      ti,
-		baseStyle:  lipgloss.NewStyle(),
-		storePath:  path,
+		boards:      store.Boards,
+		boardIndex:  store.Current,
+		pickerIndex: store.Current,
+		colIndex:    0,
+		taskIndex:   0,
+		mode:        modeNormal,
+		input:       ti,
+		baseStyle:   lipgloss.NewStyle(),
+		storePath:   path,
 	}, nil
 }
 

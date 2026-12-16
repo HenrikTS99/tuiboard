@@ -33,6 +33,9 @@ func (m model) headerView() string {
 }
 
 func (m model) boardView() string {
+	if m.mode == modeBoardPicker {
+		return m.boardPickerView()
+	}
 	columns := make([]string, 0, len(m.board().Columns))
 	for i := range m.board().Columns {
 		columns = append(columns, m.columnView(i))
@@ -85,6 +88,45 @@ func (m model) columnView(i int) string {
 	return block.Render(strings.Join(lines, "\n"))
 }
 
+func (m model) boardPickerView() string {
+	const width = 30
+	const innerWidth = width - 4
+
+	block := m.baseStyle.
+		Border(lipgloss.RoundedBorder()).
+		BorderForeground(activeAccent).
+		Padding(0, 1).
+		Width(width)
+
+	titleStyle := m.baseStyle.
+		Foreground(activeAccent).
+		Bold(true).
+		Width(innerWidth).
+		Align(lipgloss.Center).
+		Border(lipgloss.NormalBorder(), false, false, true, false).
+		BorderForeground(inactiveBorder)
+
+	lines := []string{
+		titleStyle.Render("Select board"),
+	}
+	for i, board := range m.boards {
+		cursor := "  "
+		if m.pickerIndex == i {
+			cursor = "> "
+		}
+		active := " "
+		if i == m.boardIndex {
+			active = "*"
+		}
+		line := fmt.Sprintf("%s%s %s", cursor, active, board.Title)
+		if i == m.pickerIndex {
+			line = m.baseStyle.Bold(true).Foreground(activeTask).Render(line)
+		}
+		lines = append(lines, line)
+	}
+	return block.Render(strings.Join(lines, "\n"))
+}
+
 func (m model) footerView() string {
 	labelStyle := m.baseStyle.Bold(true).Foreground(activeAccent)
 	helpStyle := m.baseStyle.Foreground(inactiveTitle)
@@ -130,11 +172,13 @@ func (m model) footerView() string {
 			m.input.View() + "\n\n" +
 			helpStyle.Render("Enter: save | Esc: cancel")
 
+	case modeBoardPicker:
+		content = helpStyle.Render("j/k: move  enter: select  a: new  esc: close")
 	default:
 		content = helpStyle.Render(
 			"tasks: a add  e edit  d delete  H/J/K/L move\n" +
 				"columns: c new  r rename  D delete  < > reorder\n" +
-				"h/j/k/l navigate  ctrl+c quit",
+				"h/j/k/l navigate b boards ctrl+c quit",
 		)
 	}
 
