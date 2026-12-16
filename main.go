@@ -17,6 +17,7 @@ const (
 	modeAddTask
 	modeEditTask
 	modeConfirmDelete
+	modeRenameColumn
 )
 
 type direction int
@@ -76,7 +77,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch m.mode {
 		case modeNormal:
 			return m.updateNormal(msg)
-		case modeAddTask, modeEditTask:
+		case modeAddTask, modeEditTask, modeRenameColumn:
 			return m.updateForm(msg)
 		case modeConfirmDelete:
 			return m.updateConfirmDelete(msg)
@@ -96,6 +97,7 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "ctrl+c":
 		return m, tea.Quit
 
+	// select task
 	case "up", "k":
 		tasks := m.board.Columns[m.colIndex].Tasks
 		if len(tasks) == 0 {
@@ -182,6 +184,11 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.mode = modeConfirmDelete
 		return m, nil
 
+	// rename column
+	case "r":
+		m.mode = modeRenameColumn
+		m.input.SetValue(m.board.Columns[m.colIndex].Title)
+		return m, m.input.Focus()
 	}
 	return m, nil
 }
@@ -232,6 +239,11 @@ func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 		case modeEditTask:
 			if m.board.editTask(title, m.colIndex, m.taskIndex) {
+				m.persist()
+			}
+
+		case modeRenameColumn:
+			if m.board.renameColumn(title, m.colIndex) {
 				m.persist()
 			}
 		}

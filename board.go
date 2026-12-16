@@ -138,3 +138,11 @@ func (b *Board) validTaskIndex(colIndex, taskIndex int) bool {
 	tasks := b.Columns[colIndex].Tasks
 	return taskIndex >= 0 && taskIndex < len(tasks)
 }
+
+func (b *Board) renameColumn(title string, colIndex int) bool {
+	if colIndex < 0 || colIndex >= len(b.Columns) {
+		return false
+	}
+	b.Columns[colIndex].Title = title
+	return true
+}
