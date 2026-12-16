@@ -95,6 +95,18 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.persist()
 		}
 
+	// move column
+	case "<":
+		if colIndex, ok := m.board.moveColumn(m.colIndex, moveLeft); ok {
+			m.colIndex = colIndex
+			m.persist()
+		}
+	case ">":
+		if colIndex, ok := m.board.moveColumn(m.colIndex, moveRight); ok {
+			m.colIndex = colIndex
+			m.persist()
+		}
+
 	// add task
 	case "a":
 		m.mode = modeAddTask

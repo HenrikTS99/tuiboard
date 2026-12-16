@@ -132,7 +132,10 @@ func (m model) footerView() string {
 
 	default:
 		content = helpStyle.Render(
-			"a: add, e: edit, d: delete, shift+h/j/k/l: move task, c: add column, r: rename column, D: delete column, ctrl+c: quit")
+			"tasks: a add  e edit  d delete  H/J/K/L move\n" +
+				"columns: c new  r rename  D delete  < > reorder\n" +
+				"h/j/k/l navigate  ctrl+c quit",
+		)
 	}
 
 	if m.status != "" {

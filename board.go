@@ -103,6 +103,23 @@ func (b *Board) moveTask(colIndex, taskIndex int, dir direction) (newCol, newTas
 	return 0, 0, false
 }
 
+func (b *Board) moveColumn(colIndex int, dir direction) (newCol int, ok bool) {
+	if colIndex < 0 || colIndex >= len(b.Columns) {
+		return 0, false
+	}
+
+	columns := b.Columns
+	destCol := colIndex - 1
+	if dir == moveRight {
+		destCol = colIndex + 1
+	}
+	if destCol < 0 || destCol >= len(columns) {
+		return 0, false
+	}
+	columns[colIndex], columns[destCol] = columns[destCol], columns[colIndex]
+	return destCol, true
+}
+
 func (b *Board) addTask(title string, colIndex int) int {
 	if colIndex < 0 || colIndex >= len(b.Columns) {
 		return -1
