@@ -28,13 +28,14 @@ const (
 )
 
 type model struct {
-	board     Board
-	colIndex  int
-	taskIndex int
-	mode      mode
-	input     textinput.Model
-	storePath string
-	status    string
+	boards     []Board
+	boardIndex int
+	colIndex   int
+	taskIndex  int
+	mode       mode
+	input      textinput.Model
+	storePath  string
+	status     string
 
 	baseStyle lipgloss.Style
 }
@@ -49,19 +50,20 @@ func initialModel() (model, error) {
 	if err != nil {
 		return model{}, err
 	}
-	board, err := loadBoard(path)
+	store, err := loadStore(path)
 	if err != nil {
 		return model{}, err
 	}
 
 	return model{
-		board:     board,
-		colIndex:  0,
-		taskIndex: 0,
-		mode:      modeNormal,
-		input:     ti,
-		baseStyle: lipgloss.NewStyle(),
-		storePath: path,
+		boards:     store.Boards,
+		boardIndex: store.Current,
+		colIndex:   0,
+		taskIndex:  0,
+		mode:       modeNormal,
+		input:      ti,
+		baseStyle:  lipgloss.NewStyle(),
+		storePath:  path,
 	}, nil
 }
 
@@ -70,15 +72,20 @@ func (m model) Init() tea.Cmd {
 }
 
 func (m *model) persist() {
-	if err := saveBoard(m.storePath, m.board); err != nil {
+	s := Store{Current: m.boardIndex, Boards: m.boards}
+	if err := saveStore(m.storePath, s); err != nil {
 		m.status = "save failed: " + err.Error()
 	} else {
 		m.status = ""
 	}
 }
 
+func (m *model) board() *Board {
+	return &m.boards[m.boardIndex]
+}
+
 func (m *model) taskClampIndex() {
-	tasks := m.board.Columns[m.colIndex].Tasks
+	tasks := m.board().Columns[m.colIndex].Tasks
 	if len(tasks) == 0 {
 		m.taskIndex = 0
 		return

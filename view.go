@@ -29,19 +29,19 @@ func (m model) View() tea.View {
 }
 
 func (m model) headerView() string {
-	return m.baseStyle.Bold(true).Render(m.board.Title)
+	return m.baseStyle.Bold(true).Render(m.board().Title)
 }
 
 func (m model) boardView() string {
-	columns := make([]string, 0, len(m.board.Columns))
-	for i := range m.board.Columns {
+	columns := make([]string, 0, len(m.board().Columns))
+	for i := range m.board().Columns {
 		columns = append(columns, m.columnView(i))
 	}
 	return lipgloss.JoinHorizontal(lipgloss.Top, columns...)
 }
 
 func (m model) columnView(i int) string {
-	col := m.board.Columns[i]
+	col := m.board().Columns[i]
 
 	const columnWidth = 30
 	const columnInnerWidth = columnWidth - 4
@@ -103,11 +103,11 @@ func (m model) footerView() string {
 			helpStyle.Render("Enter: save | Esc: cancel")
 
 	case modeConfirmDeleteTask:
-		title := m.board.Columns[m.colIndex].Tasks[m.taskIndex].Title
+		title := m.board().Columns[m.colIndex].Tasks[m.taskIndex].Title
 		content = labelStyle.Render("Delete task? ") + title + "\n\n" + helpStyle.Render("y/enter: delete | n/esc: cancel")
 
 	case modeConfirmDeleteColumn:
-		col := m.board.Columns[m.colIndex]
+		col := m.board().Columns[m.colIndex]
 		n := len(col.Tasks)
 
 		prompt := fmt.Sprintf("Delete column %q?", col.Title)

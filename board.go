@@ -19,7 +19,7 @@ type Task struct {
 
 func initialBoard() Board {
 	return Board{
-		Title: "Board1",
+		Title: "Board 1",
 		Columns: []Column{
 			createColumn("Todo"),
 			createColumn("In Progress"),
@@ -29,21 +29,7 @@ func initialBoard() Board {
 }
 
 func createColumn(title string) Column {
-	return Column{
-		Title: title,
-		Tasks: []Task{
-			createTask(title + ": task1"),
-			createTask(title + ": task2"),
-			createTask(title + ": task3"),
-		},
-	}
-}
-
-func createTask(title string) Task {
-	return Task{
-		Title:       title,
-		Description: "desc",
-	}
+	return Column{Title: title}
 }
 
 // tasks

@@ -35,7 +35,7 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 	// select task
 	case "up", "k":
-		tasks := m.board.Columns[m.colIndex].Tasks
+		tasks := m.board().Columns[m.colIndex].Tasks
 		if len(tasks) == 0 {
 			return m, nil
 		}
@@ -45,7 +45,7 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.taskIndex = len(tasks) - 1
 		}
 	case "down", "j":
-		tasks := m.board.Columns[m.colIndex].Tasks
+		tasks := m.board().Columns[m.colIndex].Tasks
 		if len(tasks) == 0 {
 			return m, nil
 		}
@@ -58,11 +58,11 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		if m.colIndex > 0 {
 			m.colIndex--
 		} else {
-			m.colIndex = len(m.board.Columns) - 1
+			m.colIndex = len(m.board().Columns) - 1
 		}
 		m.taskClampIndex()
 	case "right", "l":
-		if m.colIndex < len(m.board.Columns)-1 {
+		if m.colIndex < len(m.board().Columns)-1 {
 			m.colIndex++
 		} else {
 			m.colIndex = 0
@@ -71,25 +71,25 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 	// move task
 	case "L", "shift+right":
-		if colIndex, taskIndex, ok := m.board.moveTask(m.colIndex, m.taskIndex, moveRight); ok {
+		if colIndex, taskIndex, ok := m.board().moveTask(m.colIndex, m.taskIndex, moveRight); ok {
 			m.colIndex = colIndex
 			m.taskIndex = taskIndex
 			m.persist()
 		}
 	case "H", "shift+left":
-		if colIndex, taskIndex, ok := m.board.moveTask(m.colIndex, m.taskIndex, moveLeft); ok {
+		if colIndex, taskIndex, ok := m.board().moveTask(m.colIndex, m.taskIndex, moveLeft); ok {
 			m.colIndex = colIndex
 			m.taskIndex = taskIndex
 			m.persist()
 		}
 	case "K", "shift+up":
-		if colIndex, taskIndex, ok := m.board.moveTask(m.colIndex, m.taskIndex, moveUp); ok {
+		if colIndex, taskIndex, ok := m.board().moveTask(m.colIndex, m.taskIndex, moveUp); ok {
 			m.colIndex = colIndex
 			m.taskIndex = taskIndex
 			m.persist()
 		}
 	case "J", "shift+down":
-		if colIndex, taskIndex, ok := m.board.moveTask(m.colIndex, m.taskIndex, moveDown); ok {
+		if colIndex, taskIndex, ok := m.board().moveTask(m.colIndex, m.taskIndex, moveDown); ok {
 			m.colIndex = colIndex
 			m.taskIndex = taskIndex
 			m.persist()
@@ -97,12 +97,12 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 	// move column
 	case "<":
-		if colIndex, ok := m.board.moveColumn(m.colIndex, moveLeft); ok {
+		if colIndex, ok := m.board().moveColumn(m.colIndex, moveLeft); ok {
 			m.colIndex = colIndex
 			m.persist()
 		}
 	case ">":
-		if colIndex, ok := m.board.moveColumn(m.colIndex, moveRight); ok {
+		if colIndex, ok := m.board().moveColumn(m.colIndex, moveRight); ok {
 			m.colIndex = colIndex
 			m.persist()
 		}
@@ -116,18 +116,18 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 	// edit task
 	case "e":
-		tasks := m.board.Columns[m.colIndex].Tasks
+		tasks := m.board().Columns[m.colIndex].Tasks
 		if len(tasks) == 0 || m.taskIndex >= len(tasks) {
 			return m, nil
 		}
 		m.mode = modeEditTask
-		m.input.SetValue(m.board.Columns[m.colIndex].Tasks[m.taskIndex].Title)
+		m.input.SetValue(m.board().Columns[m.colIndex].Tasks[m.taskIndex].Title)
 		m.input.Placeholder = "Task title"
 		return m, m.input.Focus()
 
 	// delete task (ask for confirmation)
 	case "d":
-		tasks := m.board.Columns[m.colIndex].Tasks
+		tasks := m.board().Columns[m.colIndex].Tasks
 		if len(tasks) == 0 || m.taskIndex >= len(tasks) {
 			return m, nil
 		}
@@ -142,16 +142,16 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, m.input.Focus()
 	// rename column
 	case "r":
-		if len(m.board.Columns) == 0 {
+		if len(m.board().Columns) == 0 {
 			return m, nil
 		}
 		m.mode = modeRenameColumn
-		m.input.SetValue(m.board.Columns[m.colIndex].Title)
+		m.input.SetValue(m.board().Columns[m.colIndex].Title)
 		m.input.Placeholder = "Column title"
 		return m, m.input.Focus()
 	// delete column
 	case "D":
-		if len(m.board.Columns) <= 1 {
+		if len(m.board().Columns) <= 1 {
 			m.status = "can't delete last column"
 			return m, nil
 		}
@@ -178,24 +178,24 @@ func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 		switch m.mode {
 		case modeAddTask:
-			if idx := m.board.addTask(title, m.colIndex); idx >= 0 {
+			if idx := m.board().addTask(title, m.colIndex); idx >= 0 {
 				m.taskIndex = idx
 				m.persist()
 			}
 
 		case modeEditTask:
-			if m.board.editTask(title, m.colIndex, m.taskIndex) {
+			if m.board().editTask(title, m.colIndex, m.taskIndex) {
 				m.persist()
 			}
 
 		case modeAddColumn:
-			if idx := m.board.addColumn(title, m.colIndex); idx >= 0 {
+			if idx := m.board().addColumn(title, m.colIndex); idx >= 0 {
 				m.colIndex = idx
 				m.taskIndex = 0
 				m.persist()
 			}
 		case modeRenameColumn:
-			if m.board.renameColumn(title, m.colIndex) {
+			if m.board().renameColumn(title, m.colIndex) {
 				m.persist()
 			}
 		}
@@ -220,15 +220,15 @@ func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		switch m.mode {
 
 		case modeConfirmDeleteTask:
-			if m.board.deleteTask(m.colIndex, m.taskIndex) {
+			if m.board().deleteTask(m.colIndex, m.taskIndex) {
 				m.taskClampIndex()
 				m.persist()
 			}
 
 		case modeConfirmDeleteColumn:
-			if m.board.deleteColumn(m.colIndex) {
-				if m.colIndex >= len(m.board.Columns) {
-					m.colIndex = len(m.board.Columns) - 1
+			if m.board().deleteColumn(m.colIndex) {
+				if m.colIndex >= len(m.board().Columns) {
+					m.colIndex = len(m.board().Columns) - 1
 				}
 				m.taskIndex = 0
 				m.taskClampIndex()
