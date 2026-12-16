@@ -105,13 +105,20 @@ func (m model) footerView() string {
 		title := m.board.Columns[m.colIndex].Tasks[m.taskIndex].Title
 		content = labelStyle.Render("Delete task? ") + title + "\n\n" + helpStyle.Render("y/enter: delete | n/esc: cancel")
 
+	case modeAddColumn:
+		content = labelStyle.Render("New column:") + "\n" +
+			m.input.View() + "\n\n" +
+			helpStyle.Render("Enter: save | Esc: cancel")
+
 	case modeRenameColumn:
 		content = labelStyle.Render("Rename column:") + "\n" +
 			m.input.View() + "\n\n" +
 			helpStyle.Render("Enter: save | Esc: cancel")
 
 	default:
-		content = helpStyle.Render("a: add, e: edit, d: delete, shift+h/j/k/l: move task, r: rename column, ctrl+c: quit")
+		content = helpStyle.Render(
+			"a: add, e: edit, d: delete, shift+h/j/k/l: move task, c: add column, r: rename column, ctrl+c: quit"
+			)
 	}
 
 	if m.status != "" {

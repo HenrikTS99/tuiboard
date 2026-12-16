@@ -17,6 +17,7 @@ const (
 	modeAddTask
 	modeEditTask
 	modeConfirmDelete
+	modeAddColumn
 	modeRenameColumn
 )
 
@@ -77,7 +78,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch m.mode {
 		case modeNormal:
 			return m.updateNormal(msg)
-		case modeAddTask, modeEditTask, modeRenameColumn:
+		case modeAddTask, modeEditTask, modeAddColumn, modeRenameColumn:
 			return m.updateForm(msg)
 		case modeConfirmDelete:
 			return m.updateConfirmDelete(msg)
@@ -163,6 +164,7 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "a":
 		m.mode = modeAddTask
 		m.input.SetValue("")
+		m.input.Placeholder = "Task title"
 		return m, m.input.Focus()
 
 	// edit task
@@ -173,6 +175,7 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 		m.mode = modeEditTask
 		m.input.SetValue(m.board.Columns[m.colIndex].Tasks[m.taskIndex].Title)
+		m.input.Placeholder = "Task title"
 		return m, m.input.Focus()
 
 	// delete task (ask for confirmation)
@@ -184,10 +187,20 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.mode = modeConfirmDelete
 		return m, nil
 
+	// add column
+	case "c":
+		m.mode = modeAddColumn
+		m.input.SetValue("")
+		m.input.Placeholder = "Column title"
+		return m, m.input.Focus()
 	// rename column
 	case "r":
+		if len(m.board.Columns) == 0 {
+			return m, nil
+		}
 		m.mode = modeRenameColumn
 		m.input.SetValue(m.board.Columns[m.colIndex].Title)
+		m.input.Placeholder = "Column title"
 		return m, m.input.Focus()
 	}
 	return m, nil
@@ -242,6 +255,12 @@ func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 				m.persist()
 			}
 
+		case modeAddColumn:
+			if idx := m.board.addColumn(title, m.colIndex); idx >= 0 {
+				m.colIndex = idx
+				m.taskIndex = 0
+				m.persist()
+			}
 		case modeRenameColumn:
 			if m.board.renameColumn(title, m.colIndex) {
 				m.persist()

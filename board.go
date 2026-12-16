@@ -1,5 +1,7 @@
 package main
 
+import "slices"
+
 type Board struct {
 	Title   string
 	Columns []Column
@@ -111,6 +113,17 @@ func (b *Board) addTask(title string, colIndex int) int {
 	}
 	b.Columns[colIndex].Tasks = append(b.Columns[colIndex].Tasks, task)
 	return len(b.Columns[colIndex].Tasks) - 1
+}
+
+func (b *Board) addColumn(title string, colIndex int) int {
+	if colIndex < 0 || colIndex >= len(b.Columns) {
+		return -1
+	}
+	column := Column{
+		Title: title,
+	}
+	b.Columns = slices.Insert(b.Columns, colIndex+1, column)
+	return colIndex + 1
 }
 
 func (b *Board) editTask(title string, colIndex, taskIndex int) bool {
