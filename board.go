@@ -46,6 +46,7 @@ func createTask(title string) Task {
 	}
 }
 
+// tasks
 func (b *Board) moveTask(colIndex, taskIndex int, dir direction) (newCol, newTask int, ok bool) {
 	if !b.validTaskIndex(colIndex, taskIndex) {
 		return 0, 0, false
@@ -115,17 +116,6 @@ func (b *Board) addTask(title string, colIndex int) int {
 	return len(b.Columns[colIndex].Tasks) - 1
 }
 
-func (b *Board) addColumn(title string, colIndex int) int {
-	if colIndex < 0 || colIndex >= len(b.Columns) {
-		return -1
-	}
-	column := Column{
-		Title: title,
-	}
-	b.Columns = slices.Insert(b.Columns, colIndex+1, column)
-	return colIndex + 1
-}
-
 func (b *Board) editTask(title string, colIndex, taskIndex int) bool {
 	if !b.validTaskIndex(colIndex, taskIndex) || title == "" {
 		return false
@@ -152,10 +142,30 @@ func (b *Board) validTaskIndex(colIndex, taskIndex int) bool {
 	return taskIndex >= 0 && taskIndex < len(tasks)
 }
 
+// columns
+func (b *Board) addColumn(title string, colIndex int) int {
+	if colIndex < 0 || colIndex >= len(b.Columns) {
+		return -1
+	}
+	column := Column{
+		Title: title,
+	}
+	b.Columns = slices.Insert(b.Columns, colIndex+1, column)
+	return colIndex + 1
+}
+
 func (b *Board) renameColumn(title string, colIndex int) bool {
 	if colIndex < 0 || colIndex >= len(b.Columns) {
 		return false
 	}
 	b.Columns[colIndex].Title = title
+	return true
+}
+
+func (b *Board) deleteColumn(colIndex int) bool {
+	if colIndex < 0 || colIndex >= len(b.Columns) {
+		return false
+	}
+	b.Columns = append(b.Columns[:colIndex], b.Columns[colIndex+1:]...)
 	return true
 }

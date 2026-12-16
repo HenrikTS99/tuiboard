@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -101,9 +102,23 @@ func (m model) footerView() string {
 			m.input.View() + "\n\n" +
 			helpStyle.Render("Enter: save | Esc: cancel")
 
-	case modeConfirmDelete:
+	case modeConfirmDeleteTask:
 		title := m.board.Columns[m.colIndex].Tasks[m.taskIndex].Title
 		content = labelStyle.Render("Delete task? ") + title + "\n\n" + helpStyle.Render("y/enter: delete | n/esc: cancel")
+
+	case modeConfirmDeleteColumn:
+		col := m.board.Columns[m.colIndex]
+		n := len(col.Tasks)
+
+		prompt := fmt.Sprintf("Delete column %q?", col.Title)
+		if n == 1 {
+			prompt = fmt.Sprintf("Delete column %q and its 1 task?", col.Title)
+		} else if n > 1 {
+			prompt = fmt.Sprintf("Delete column %q and its %d tasks?", col.Title, n)
+		}
+
+		content = labelStyle.Render(prompt) + "\n\n" +
+			helpStyle.Render("y/enter: delete | n/esc: cancel")
 
 	case modeAddColumn:
 		content = labelStyle.Render("New column:") + "\n" +
@@ -117,8 +132,7 @@ func (m model) footerView() string {
 
 	default:
 		content = helpStyle.Render(
-			"a: add, e: edit, d: delete, shift+h/j/k/l: move task, c: add column, r: rename column, ctrl+c: quit"
-			)
+			"a: add, e: edit, d: delete, shift+h/j/k/l: move task, c: add column, r: rename column, D: delete column, ctrl+c: quit")
 	}
 
 	if m.status != "" {

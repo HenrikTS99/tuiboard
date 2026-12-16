@@ -16,9 +16,10 @@ const (
 	modeNormal mode = iota
 	modeAddTask
 	modeEditTask
-	modeConfirmDelete
+	modeConfirmDeleteTask
 	modeAddColumn
 	modeRenameColumn
+	modeConfirmDeleteColumn
 )
 
 type direction int
@@ -80,7 +81,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateNormal(msg)
 		case modeAddTask, modeEditTask, modeAddColumn, modeRenameColumn:
 			return m.updateForm(msg)
-		case modeConfirmDelete:
+		case modeConfirmDeleteTask, modeConfirmDeleteColumn:
 			return m.updateConfirmDelete(msg)
 		}
 	}
@@ -94,6 +95,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	m.status = ""
 	switch msg.String() {
 	case "ctrl+c":
 		return m, tea.Quit
@@ -184,7 +186,7 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		if len(tasks) == 0 || m.taskIndex >= len(tasks) {
 			return m, nil
 		}
-		m.mode = modeConfirmDelete
+		m.mode = modeConfirmDeleteTask
 		return m, nil
 
 	// add column
@@ -202,6 +204,14 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.input.SetValue(m.board.Columns[m.colIndex].Title)
 		m.input.Placeholder = "Column title"
 		return m, m.input.Focus()
+	// delete column
+	case "D":
+		if len(m.board.Columns) <= 1 {
+			m.status = "can't delete last column"
+			return m, nil
+		}
+		m.mode = modeConfirmDeleteColumn
+		return m, nil
 	}
 	return m, nil
 }
@@ -284,9 +294,23 @@ func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 
 	case "enter", "y":
-		if m.board.deleteTask(m.colIndex, m.taskIndex) {
-			m.taskClampIndex()
-			m.persist()
+		switch m.mode {
+
+		case modeConfirmDeleteTask:
+			if m.board.deleteTask(m.colIndex, m.taskIndex) {
+				m.taskClampIndex()
+				m.persist()
+			}
+
+		case modeConfirmDeleteColumn:
+			if m.board.deleteColumn(m.colIndex) {
+				if m.colIndex >= len(m.board.Columns) {
+					m.colIndex = len(m.board.Columns) - 1
+					m.taskIndex = 0
+				}
+				m.taskClampIndex()
+				m.persist()
+			}
 		}
 		m.mode = modeNormal
 		return m, nil
