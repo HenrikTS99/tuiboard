@@ -1,0 +1,92 @@
+package main
+
+import (
+	"charm.land/bubbles/v2/textinput"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
+)
+
+type mode int
+
+const (
+	modeNormal mode = iota
+	modeAddTask
+	modeEditTask
+	modeConfirmDeleteTask
+	modeAddColumn
+	modeRenameColumn
+	modeConfirmDeleteColumn
+)
+
+type direction int
+
+const (
+	moveLeft direction = iota
+	moveRight
+	moveUp
+	moveDown
+)
+
+type model struct {
+	board     Board
+	colIndex  int
+	taskIndex int
+	mode      mode
+	input     textinput.Model
+	storePath string
+	status    string
+
+	baseStyle lipgloss.Style
+}
+
+func initialModel() (model, error) {
+	ti := textinput.New()
+	ti.Placeholder = "Task title"
+	ti.CharLimit = 120
+	ti.Prompt = "> "
+
+	path, err := dataFilePath()
+	if err != nil {
+		return model{}, err
+	}
+	board, err := loadBoard(path)
+	if err != nil {
+		return model{}, err
+	}
+
+	return model{
+		board:     board,
+		colIndex:  0,
+		taskIndex: 0,
+		mode:      modeNormal,
+		input:     ti,
+		baseStyle: lipgloss.NewStyle(),
+		storePath: path,
+	}, nil
+}
+
+func (m model) Init() tea.Cmd {
+	return nil
+}
+
+func (m *model) persist() {
+	if err := saveBoard(m.storePath, m.board); err != nil {
+		m.status = "save failed: " + err.Error()
+	} else {
+		m.status = ""
+	}
+}
+
+func (m *model) taskClampIndex() {
+	tasks := m.board.Columns[m.colIndex].Tasks
+	if len(tasks) == 0 {
+		m.taskIndex = 0
+		return
+	}
+	if m.taskIndex >= len(tasks) {
+		m.taskIndex = len(tasks) - 1
+	}
+	if m.taskIndex < 0 {
+		m.taskIndex = 0
+	}
+}
