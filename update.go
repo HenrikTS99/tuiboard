@@ -14,7 +14,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateNormal(msg)
 		case modeAddTask, modeEditTask, modeAddColumn, modeRenameColumn, modeAddBoard, modeRenameBoard:
 			return m.updateForm(msg)
-		case modeConfirmDeleteTask, modeConfirmDeleteColumn:
+		case modeConfirmDeleteTask, modeConfirmDeleteColumn, modeConfirmDeleteBoard:
 			return m.updateConfirmDelete(msg)
 		case modeBoardPicker:
 			return m.updateBoardPicker(msg)
@@ -236,7 +236,11 @@ func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "esc", "n":
-		m.mode = modeNormal
+		if m.mode == modeConfirmDeleteBoard {
+			m.mode = modeBoardPicker
+		} else {
+			m.mode = modeNormal
+		}
 		return m, nil
 	case "ctrl+c":
 		return m, tea.Quit
@@ -259,6 +263,28 @@ func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 				m.taskClampIndex()
 				m.persist()
 			}
+
+		case modeConfirmDeleteBoard:
+			deletedIndex := m.pickerIndex
+			if m.deleteBoard(deletedIndex) {
+				if deletedIndex < m.boardIndex {
+					m.boardIndex--
+				} else if deletedIndex == m.boardIndex {
+					// active board deleted: pick nearest
+					if m.boardIndex >= len(m.boards) {
+						m.boardIndex = len(m.boards) - 1
+					}
+					m.colIndex = 0
+					m.taskIndex = 0
+					m.taskClampIndex()
+				}
+				if m.pickerIndex >= len(m.boards) {
+					m.pickerIndex = len(m.boards) - 1
+				}
+				m.persist()
+			}
+			m.mode = modeBoardPicker
+			return m, nil
 		}
 		m.mode = modeNormal
 		return m, nil
@@ -267,6 +293,7 @@ func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 }
 
 func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	m.status = ""
 	switch msg.String() {
 	case "esc":
 		m.mode = modeNormal
@@ -300,17 +327,25 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		} else {
 			m.pickerIndex = 0
 		}
+
 	case "a":
 		m.mode = modeAddBoard
 		m.input.SetValue("")
 		m.input.Placeholder = "Board title"
 		return m, m.input.Focus()
+
 	case "r":
 		m.mode = modeRenameBoard
 		m.input.SetValue(m.boards[m.pickerIndex].Title)
 		m.input.Placeholder = "Board title"
 		return m, m.input.Focus()
 
+	case "d":
+		if len(m.boards) <= 1 {
+			m.status = "can't delete last board"
+			return m, nil
+		}
+		m.mode = modeConfirmDeleteBoard
 	}
 	return m, nil
 }

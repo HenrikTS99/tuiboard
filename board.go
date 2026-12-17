@@ -32,6 +32,14 @@ func (b *Board) rename(title string) {
 	b.Title = title
 }
 
+func (b *Board) taskCount() int {
+	tasks := 0
+	for _, col := range b.Columns {
+		tasks += len(col.Tasks)
+	}
+	return tasks
+}
+
 func createColumn(title string) Column {
 	return Column{Title: title}
 }

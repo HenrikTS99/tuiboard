@@ -19,6 +19,7 @@ const (
 	modeBoardPicker
 	modeAddBoard
 	modeRenameBoard
+	modeConfirmDeleteBoard
 )
 
 type direction int
@@ -87,6 +88,14 @@ func (m *model) persist() {
 
 func (m *model) board() *Board {
 	return &m.boards[m.boardIndex]
+}
+
+func (m *model) deleteBoard(boardIndex int) bool {
+	if boardIndex < 0 || boardIndex >= len(m.boards) {
+		return false
+	}
+	m.boards = append(m.boards[:boardIndex], m.boards[boardIndex+1:]...)
+	return true
 }
 
 func (m *model) taskClampIndex() {

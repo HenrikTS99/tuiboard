@@ -33,7 +33,7 @@ func (m model) headerView() string {
 }
 
 func (m model) boardView() string {
-	if m.mode == modeBoardPicker || m.mode == modeAddBoard || m.mode == modeRenameBoard {
+	if m.mode == modeBoardPicker || m.mode == modeAddBoard || m.mode == modeRenameBoard || m.mode == modeConfirmDeleteBoard {
 		return m.boardPickerView()
 	}
 	columns := make([]string, 0, len(m.board().Columns))
@@ -118,7 +118,12 @@ func (m model) boardPickerView() string {
 		if i == m.boardIndex {
 			active = "*"
 		}
-		line := fmt.Sprintf("%s%s %s", cursor, active, board.Title)
+		n := board.taskCount()
+		label := "tasks"
+		if n == 1 {
+			label = "task"
+		}
+		line := fmt.Sprintf("%s%s %s (%d %s)", cursor, active, board.Title, n, label)
 		if i == m.pickerIndex {
 			line = m.baseStyle.Bold(true).Foreground(activeTask).Render(line)
 		}
@@ -173,7 +178,7 @@ func (m model) footerView() string {
 			helpStyle.Render("Enter: save | Esc: cancel")
 
 	case modeBoardPicker:
-		content = helpStyle.Render("j/k: move  enter: select  a: new  r: rename  esc: close")
+		content = helpStyle.Render("j/k: move  enter: select  a: new  r: rename  d: delete  esc: close")
 
 	case modeAddBoard:
 		content = labelStyle.Render("New board:") + "\n" +
@@ -184,6 +189,21 @@ func (m model) footerView() string {
 		content = labelStyle.Render("Rename board:") + "\n" +
 			m.input.View() + "\n\n" +
 			helpStyle.Render("Enter: save | Esc: cancel")
+
+	case modeConfirmDeleteBoard:
+		board := m.boards[m.pickerIndex]
+		col := len(board.Columns)
+		tasks := board.taskCount()
+
+		prompt := fmt.Sprintf("Delete board %q? (%d col)", board.Title, col)
+		if tasks == 1 {
+			prompt = fmt.Sprintf("Delete board %q and its 1 task? (%d col)", board.Title, col)
+		} else if tasks > 1 {
+			prompt = fmt.Sprintf("Delete board %q and its %d tasks? (%d col)", board.Title, tasks, col)
+		}
+
+		content = labelStyle.Render(prompt) + "\n\n" +
+			helpStyle.Render("y/enter: delete | n/esc: cancel")
 
 	default:
 		content = helpStyle.Render(
