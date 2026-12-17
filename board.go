@@ -101,6 +101,19 @@ func (b *Board) moveTask(colIndex, taskIndex int, dir direction) (newCol, newTas
 	return 0, 0, false
 }
 
+func (b *Board) moveTaskToColumn(colIndex, taskIndex, targetCol int) (newCol, newTask int, ok bool) {
+	if !b.validTaskIndex(colIndex, taskIndex) || colIndex == targetCol {
+		return 0, 0, false
+	}
+	if targetCol < 0 || targetCol >= len(b.Columns) {
+		return 0, 0, false
+	}
+	task := b.Columns[colIndex].Tasks[taskIndex]
+	b.Columns[targetCol].Tasks = append(b.Columns[targetCol].Tasks, task)
+	b.deleteTask(colIndex, taskIndex)
+	return targetCol, len(b.Columns[targetCol].Tasks) - 1, true
+}
+
 func (b *Board) moveColumn(colIndex int, dir direction) (newCol int, ok bool) {
 	if colIndex < 0 || colIndex >= len(b.Columns) {
 		return 0, false

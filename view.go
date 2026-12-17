@@ -189,7 +189,7 @@ func (m model) footerView() string {
 
 	default:
 		content = helpStyle.Render(
-			"tasks: a add  e edit  d delete  H/J/K/L move\n" +
+			"tasks: a add  e edit  d delete  H/J/K/L move 1-9 move to column\n" +
 				"columns: c new  r rename  D delete  < > reorder\n" +
 				"h/j/k/l navigate b boards ctrl+c quit",
 		)

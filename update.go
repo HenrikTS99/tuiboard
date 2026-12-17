@@ -31,7 +31,19 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	m.status = ""
-	switch msg.String() {
+	s := msg.String()
+
+	// numbers 1-9 move task to column
+	if len(s) == 1 && s[0] >= '1' && s[0] <= '9' {
+		target := int(s[0] - '1')
+		if col, task, ok := m.board().moveTaskToColumn(m.colIndex, m.taskIndex, target); ok {
+			m.colIndex = col
+			m.taskIndex = task
+			m.persist()
+		}
+		return m, nil
+	}
+	switch s {
 	case "ctrl+c":
 		return m, tea.Quit
 
