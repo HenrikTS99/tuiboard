@@ -41,35 +41,29 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		if len(tasks) == 0 {
 			return m, nil
 		}
-		if m.taskIndex > 0 {
-			m.taskIndex--
-		} else {
-			m.taskIndex = len(tasks) - 1
-		}
+		m.taskIndex = (m.taskIndex - 1 + len(tasks)) % len(tasks)
 	case "down", "j":
 		tasks := m.board().Columns[m.colIndex].Tasks
 		if len(tasks) == 0 {
 			return m, nil
 		}
-		if m.taskIndex < len(tasks)-1 {
-			m.taskIndex++
-		} else {
-			m.taskIndex = 0
-		}
+		m.taskIndex = (m.taskIndex + 1) % len(tasks)
+
 	case "left", "h":
-		if m.colIndex > 0 {
-			m.colIndex--
-		} else {
-			m.colIndex = len(m.board().Columns) - 1
+		cols := len(m.board().Columns)
+		if cols == 0 {
+			return m, nil
 		}
-		m.taskClampIndex()
+		m.colIndex = (m.colIndex - 1 + cols) % cols
+		m.clampSelection()
+
 	case "right", "l":
-		if m.colIndex < len(m.board().Columns)-1 {
-			m.colIndex++
-		} else {
-			m.colIndex = 0
+		cols := len(m.board().Columns)
+		if cols == 0 {
+			return m, nil
 		}
-		m.taskClampIndex()
+		m.colIndex = (m.colIndex + 1) % cols
+		m.clampSelection()
 
 	// move task
 	case "L", "shift+right":
@@ -250,17 +244,14 @@ func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 		case modeConfirmDeleteTask:
 			if m.board().deleteTask(m.colIndex, m.taskIndex) {
-				m.taskClampIndex()
+				m.clampSelection()
 				m.persist()
 			}
 
 		case modeConfirmDeleteColumn:
 			if m.board().deleteColumn(m.colIndex) {
-				if m.colIndex >= len(m.board().Columns) {
-					m.colIndex = len(m.board().Columns) - 1
-				}
 				m.taskIndex = 0
-				m.taskClampIndex()
+				m.clampSelection()
 				m.persist()
 			}
 
@@ -276,7 +267,6 @@ func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 					}
 					m.colIndex = 0
 					m.taskIndex = 0
-					m.taskClampIndex()
 				}
 				if m.pickerIndex >= len(m.boards) {
 					m.pickerIndex = len(m.boards) - 1

@@ -98,8 +98,22 @@ func (m *model) deleteBoard(boardIndex int) bool {
 	return true
 }
 
-func (m *model) taskClampIndex() {
-	tasks := m.board().Columns[m.colIndex].Tasks
+func (m *model) clampSelection() {
+	// clamp colIndex
+	cols := m.board().Columns
+	if len(cols) == 0 {
+		m.colIndex, m.taskIndex = 0, 0
+		return
+	}
+	if m.colIndex < 0 {
+		m.colIndex = 0
+	}
+	if m.colIndex >= len(cols) {
+		m.colIndex = len(cols) - 1
+	}
+
+	// clamp taskIndex
+	tasks := cols[m.colIndex].Tasks
 	if len(tasks) == 0 {
 		m.taskIndex = 0
 		return
