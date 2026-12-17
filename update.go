@@ -161,7 +161,7 @@ func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "esc":
 		m.input.Blur()
-		if m.mode == modeAddBoard || m.mode == modeRenameBoard {
+		if m.inBoardPicker() {
 			m.mode = modeBoardPicker
 		} else {
 			m.mode = modeNormal
@@ -224,7 +224,7 @@ func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "esc", "n":
-		if m.mode == modeConfirmDeleteBoard {
+		if m.inBoardPicker() {
 			m.mode = modeBoardPicker
 		} else {
 			m.mode = modeNormal

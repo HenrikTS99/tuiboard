@@ -98,6 +98,14 @@ func (m *model) deleteBoard(boardIndex int) bool {
 	return true
 }
 
+// helper if view is in board picker
+func (m model) inBoardPicker() bool {
+	if m.mode == modeBoardPicker || m.mode == modeAddBoard || m.mode == modeRenameBoard || m.mode == modeConfirmDeleteBoard {
+		return true
+	}
+	return false
+}
+
 func (m *model) clampSelection() {
 	// clamp colIndex
 	cols := m.board().Columns

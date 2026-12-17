@@ -39,7 +39,7 @@ func (m model) headerView() string {
 }
 
 func (m model) boardView() string {
-	if m.mode == modeBoardPicker || m.mode == modeAddBoard || m.mode == modeRenameBoard || m.mode == modeConfirmDeleteBoard {
+	if m.inBoardPicker() {
 		return m.boardPickerView()
 	}
 	columns := make([]string, 0, len(m.board().Columns))
