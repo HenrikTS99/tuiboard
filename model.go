@@ -100,10 +100,7 @@ func (m *model) deleteBoard(boardIndex int) bool {
 
 // helper if view is in board picker
 func (m model) inBoardPicker() bool {
-	if m.mode == modeBoardPicker || m.mode == modeAddBoard || m.mode == modeRenameBoard || m.mode == modeConfirmDeleteBoard {
-		return true
-	}
-	return false
+	return m.mode == modeBoardPicker || m.mode == modeAddBoard || m.mode == modeRenameBoard || m.mode == modeConfirmDeleteBoard
 }
 
 func (m *model) clampSelection() {
