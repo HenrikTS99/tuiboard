@@ -8,8 +8,9 @@ type Board struct {
 }
 
 type Column struct {
-	Title string
-	Tasks []Task
+	Title     string
+	Tasks     []Task
+	Collapsed bool `json:"collapsed,omitempty"`
 }
 
 type Task struct {

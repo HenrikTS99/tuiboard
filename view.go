@@ -49,10 +49,31 @@ func (m model) boardView() string {
 	return lipgloss.JoinHorizontal(lipgloss.Top, columns...)
 }
 
+func verticalTitle(title string, max int) string {
+	// rune holds the numeric unicode value for a character
+	// iterating over a string gives runes, not bytes (string is stored as bytes)
+	runes := []rune(title)
+	if len(runes) > max {
+		if max < 1 {
+			return ""
+		}
+		runes = append(append([]rune{}, runes[:max-1]...), '…')
+	}
+	// turn slice of runes into slice of string
+	lines := make([]string, len(runes))
+	for i, r := range runes {
+		lines[i] = string(r)
+	}
+	return strings.Join(lines, "\n")
+}
+
 func (m model) columnView(i int) string {
 	col := m.board().Columns[i]
 
-	const columnWidth = 30
+	const (
+		columnWidth  = 30
+		columnHeight = 15
+	)
 	const columnInnerWidth = columnWidth - 4
 
 	block := m.baseStyle.
@@ -60,7 +81,7 @@ func (m model) columnView(i int) string {
 		BorderForeground(inactiveBorder).
 		Padding(0, 1).
 		Width(columnWidth).
-		Height(10)
+		Height(columnHeight)
 
 	titleStyle := m.baseStyle.
 		Foreground(inactiveTitle).
@@ -74,6 +95,18 @@ func (m model) columnView(i int) string {
 		block = block.BorderForeground(activeAccent)
 		titleStyle = titleStyle.
 			Foreground(activeAccent)
+	}
+
+	// collapse column
+	if col.Collapsed {
+		labelStyle := m.baseStyle.Foreground(inactiveTitle)
+		if i == m.colIndex {
+			labelStyle = m.baseStyle.Bold(true).Foreground(activeAccent)
+		}
+
+		return block.Width(5).Render(
+			labelStyle.Render(verticalTitle(col.Title, columnHeight-2)),
+		)
 	}
 
 	lines := []string{
@@ -190,7 +223,7 @@ func (m model) footerView() string {
 	default:
 		content = helpStyle.Render(
 			"tasks: a add  e edit  d delete  H/J/K/L move 1-9 move to column\n" +
-				"columns: c new  r rename  D delete  < > reorder\n" +
+				"columns: c new  r rename  x collapse  D delete  < > reorder\n" +
 				"h/j/k/l navigate b boards ctrl+c quit",
 		)
 	}

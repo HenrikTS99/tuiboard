@@ -151,6 +151,11 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			modeRenameColumn,
 			m.board().Columns[m.colIndex].Title,
 			"Column title")
+	// toggle collapse column
+	case "x":
+		m.board().Columns[m.colIndex].Collapsed = !m.board().Columns[m.colIndex].Collapsed
+		m.persist()
+
 	// delete column
 	case "D":
 		if len(m.board().Columns) <= 1 {
