@@ -15,6 +15,12 @@ var (
 	activeTask     = lipgloss.Color("117")
 )
 
+var (
+	labelStyle  = lipgloss.NewStyle().Bold(true).Foreground(activeAccent)
+	helpStyle   = lipgloss.NewStyle().Foreground(inactiveTitle)
+	statusStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("196"))
+)
+
 func (m model) View() tea.View {
 	content := m.baseStyle.
 		Render(
@@ -133,26 +139,22 @@ func (m model) boardPickerView() string {
 }
 
 func (m model) footerView() string {
-	labelStyle := m.baseStyle.Bold(true).Foreground(activeAccent)
-	helpStyle := m.baseStyle.Foreground(inactiveTitle)
-	statusStyle := m.baseStyle.Foreground(lipgloss.Color("196"))
-
 	var content string
 	switch m.mode {
+	// tasks
 	case modeAddTask:
-		content = labelStyle.Render("New task:") + "\n" +
-			m.input.View() + "\n\n" +
-			helpStyle.Render("Enter: save | Esc: cancel")
-
+		content = m.formFooter("New task:", "Enter: save | Esc: cancel")
 	case modeEditTask:
-		content = labelStyle.Render("Edit task:") + "\n" +
-			m.input.View() + "\n\n" +
-			helpStyle.Render("Enter: save | Esc: cancel")
-
+		content = m.formFooter("Edit task:", "Enter: save | Esc: cancel")
 	case modeConfirmDeleteTask:
 		title := m.board().Columns[m.colIndex].Tasks[m.taskIndex].Title
-		content = labelStyle.Render("Delete task? ") + title + "\n\n" + helpStyle.Render("y/enter: delete | n/esc: cancel")
+		content = confirmFooter("Delete task? " + title)
 
+	// columns
+	case modeAddColumn:
+		content = m.formFooter("New column:", "Enter: save | Esc: cancel")
+	case modeRenameColumn:
+		content = m.formFooter("Rename column:", "Enter: save | Esc: cancel")
 	case modeConfirmDeleteColumn:
 		col := m.board().Columns[m.colIndex]
 		n := len(col.Tasks)
@@ -163,33 +165,15 @@ func (m model) footerView() string {
 		} else if n > 1 {
 			prompt = fmt.Sprintf("Delete column %q and its %d tasks?", col.Title, n)
 		}
+		content = confirmFooter(prompt)
 
-		content = labelStyle.Render(prompt) + "\n\n" +
-			helpStyle.Render("y/enter: delete | n/esc: cancel")
-
-	case modeAddColumn:
-		content = labelStyle.Render("New column:") + "\n" +
-			m.input.View() + "\n\n" +
-			helpStyle.Render("Enter: save | Esc: cancel")
-
-	case modeRenameColumn:
-		content = labelStyle.Render("Rename column:") + "\n" +
-			m.input.View() + "\n\n" +
-			helpStyle.Render("Enter: save | Esc: cancel")
-
+	// boards
 	case modeBoardPicker:
 		content = helpStyle.Render("j/k: move  enter: select  a: new  r: rename  d: delete  esc: close")
-
 	case modeAddBoard:
-		content = labelStyle.Render("New board:") + "\n" +
-			m.input.View() + "\n\n" +
-			helpStyle.Render("Enter: save | Esc: cancel")
-
+		content = m.formFooter("New board:", "Enter: save | Esc: cancel")
 	case modeRenameBoard:
-		content = labelStyle.Render("Rename board:") + "\n" +
-			m.input.View() + "\n\n" +
-			helpStyle.Render("Enter: save | Esc: cancel")
-
+		content = m.formFooter("Rename board:", "Enter: save | Esc: cancel")
 	case modeConfirmDeleteBoard:
 		board := m.boards[m.pickerIndex]
 		col := len(board.Columns)
@@ -201,9 +185,7 @@ func (m model) footerView() string {
 		} else if tasks > 1 {
 			prompt = fmt.Sprintf("Delete board %q and its %d tasks? (%d col)", board.Title, tasks, col)
 		}
-
-		content = labelStyle.Render(prompt) + "\n\n" +
-			helpStyle.Render("y/enter: delete | n/esc: cancel")
+		content = confirmFooter(prompt)
 
 	default:
 		content = helpStyle.Render(
@@ -212,10 +194,21 @@ func (m model) footerView() string {
 				"h/j/k/l navigate b boards ctrl+c quit",
 		)
 	}
-
+	// possible error messages
 	if m.status != "" {
 		content += "\n" + statusStyle.Render(m.status)
 	}
 
 	return content
+}
+
+func (m model) formFooter(label, help string) string {
+	return labelStyle.Render(label) + "\n" +
+		m.input.View() + "\n\n" +
+		helpStyle.Render(help)
+}
+
+func confirmFooter(label string) string {
+	return labelStyle.Render(label) + "\n\n" +
+		helpStyle.Render("y/enter: delete | n/esc: cancel")
 }
