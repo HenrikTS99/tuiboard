@@ -18,6 +18,7 @@ const (
 	modeConfirmDeleteColumn
 	modeBoardPicker
 	modeAddBoard
+	modeRenameBoard
 )
 
 type direction int

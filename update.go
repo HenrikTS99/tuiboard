@@ -12,7 +12,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch m.mode {
 		case modeNormal:
 			return m.updateNormal(msg)
-		case modeAddTask, modeEditTask, modeAddColumn, modeRenameColumn, modeAddBoard:
+		case modeAddTask, modeEditTask, modeAddColumn, modeRenameColumn, modeAddBoard, modeRenameBoard:
 			return m.updateForm(msg)
 		case modeConfirmDeleteTask, modeConfirmDeleteColumn:
 			return m.updateConfirmDelete(msg)
@@ -173,7 +173,7 @@ func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "esc":
 		m.input.Blur()
-		if m.mode == modeAddBoard {
+		if m.mode == modeAddBoard || m.mode == modeRenameBoard {
 			m.mode = modeBoardPicker
 		} else {
 			m.mode = modeNormal
@@ -216,6 +216,13 @@ func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.colIndex = 0
 			m.taskIndex = 0
 			m.persist()
+
+		case modeRenameBoard:
+			m.boards[m.pickerIndex].rename(title)
+			m.persist()
+			m.mode = modeBoardPicker
+			m.input.Blur()
+			return m, nil
 		}
 		m.mode = modeNormal
 		m.input.Blur()
@@ -298,6 +305,12 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.input.SetValue("")
 		m.input.Placeholder = "Board title"
 		return m, m.input.Focus()
+	case "r":
+		m.mode = modeRenameBoard
+		m.input.SetValue(m.boards[m.pickerIndex].Title)
+		m.input.Placeholder = "Board title"
+		return m, m.input.Focus()
+
 	}
 	return m, nil
 }

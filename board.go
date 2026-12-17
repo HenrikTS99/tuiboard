@@ -28,6 +28,10 @@ func createBoard(title string) Board {
 	}
 }
 
+func (b *Board) rename(title string) {
+	b.Title = title
+}
+
 func createColumn(title string) Column {
 	return Column{Title: title}
 }
