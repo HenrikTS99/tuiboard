@@ -6,6 +6,13 @@ import (
 	tea "charm.land/bubbletea/v2"
 )
 
+func (m *model) openInput(mode mode, value, placeholder string) tea.Cmd {
+	m.mode = mode
+	m.input.SetValue(value)
+	m.input.Placeholder = placeholder
+	return m.input.Focus()
+}
+
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
@@ -105,10 +112,7 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 	// add task
 	case "a":
-		m.mode = modeAddTask
-		m.input.SetValue("")
-		m.input.Placeholder = "Task title"
-		return m, m.input.Focus()
+		return m, m.openInput(modeAddTask, "", "Task title")
 
 	// edit task
 	case "e":
@@ -116,10 +120,10 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		if len(tasks) == 0 || m.taskIndex >= len(tasks) {
 			return m, nil
 		}
-		m.mode = modeEditTask
-		m.input.SetValue(m.board().Columns[m.colIndex].Tasks[m.taskIndex].Title)
-		m.input.Placeholder = "Task title"
-		return m, m.input.Focus()
+		return m, m.openInput(
+			modeEditTask,
+			m.board().Columns[m.colIndex].Tasks[m.taskIndex].Title,
+			"Task title")
 
 	// delete task (ask for confirmation)
 	case "d":
@@ -132,19 +136,16 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 	// add column
 	case "c":
-		m.mode = modeAddColumn
-		m.input.SetValue("")
-		m.input.Placeholder = "Column title"
-		return m, m.input.Focus()
+		return m, m.openInput(modeAddColumn, "", "Column title")
 	// rename column
 	case "r":
 		if len(m.board().Columns) == 0 {
 			return m, nil
 		}
-		m.mode = modeRenameColumn
-		m.input.SetValue(m.board().Columns[m.colIndex].Title)
-		m.input.Placeholder = "Column title"
-		return m, m.input.Focus()
+		return m, m.openInput(
+			modeRenameColumn,
+			m.board().Columns[m.colIndex].Title,
+			"Column title")
 	// delete column
 	case "D":
 		if len(m.board().Columns) <= 1 {
@@ -319,16 +320,12 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 
 	case "a":
-		m.mode = modeAddBoard
-		m.input.SetValue("")
-		m.input.Placeholder = "Board title"
-		return m, m.input.Focus()
+		return m, m.openInput(modeAddBoard, "", "Board title")
 
 	case "r":
-		m.mode = modeRenameBoard
-		m.input.SetValue(m.boards[m.pickerIndex].Title)
-		m.input.Placeholder = "Board title"
-		return m, m.input.Focus()
+		return m, m.openInput(
+			modeRenameBoard, m.boards[m.pickerIndex].Title,
+			"Board title")
 
 	case "d":
 		if len(m.boards) <= 1 {
