@@ -6,13 +6,6 @@ import (
 	tea "charm.land/bubbletea/v2"
 )
 
-func (m *model) openInput(mode mode, value, placeholder string) tea.Cmd {
-	m.mode = mode
-	m.input.SetValue(value)
-	m.input.Placeholder = placeholder
-	return m.input.Focus()
-}
-
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:

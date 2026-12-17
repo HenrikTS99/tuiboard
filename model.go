@@ -125,3 +125,10 @@ func (m *model) clampSelection() {
 		m.taskIndex = 0
 	}
 }
+
+func (m *model) openInput(mode mode, value, placeholder string) tea.Cmd {
+	m.mode = mode
+	m.input.SetValue(value)
+	m.input.Placeholder = placeholder
+	return m.input.Focus()
+}
