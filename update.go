@@ -14,6 +14,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateNormal(msg)
 		case modeAddTask, modeEditTask, modeAddColumn, modeRenameColumn, modeAddBoard, modeRenameBoard:
 			return m.updateForm(msg)
+		case modeMoveTask:
+			return m.updateMoveTask(msg)
 		case modeConfirmDeleteTask, modeConfirmDeleteColumn, modeConfirmDeleteBoard:
 			return m.updateConfirmDelete(msg)
 		case modeBoardPicker:
@@ -33,13 +35,12 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	m.status = ""
 	s := msg.String()
 
-	// numbers 1-9 move task to column
+	// numbers 1-9 jump to column
 	if len(s) == 1 && s[0] >= '1' && s[0] <= '9' {
 		target := int(s[0] - '1')
-		if col, task, ok := m.board().moveTaskToColumn(m.colIndex, m.taskIndex, target); ok {
-			m.colIndex = col
-			m.taskIndex = task
-			m.persist()
+		if target < len(m.board().Columns) {
+			m.colIndex = target
+			m.taskIndex = 0
 		}
 		return m, nil
 	}
@@ -101,6 +102,11 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.colIndex = colIndex
 			m.taskIndex = taskIndex
 			m.persist()
+		}
+	// enter Move task mode, so tasks can be moved by m+column number
+	case "m":
+		if m.board().validTaskIndex(m.colIndex, m.taskIndex) {
+			m.mode = modeMoveTask
 		}
 
 	// move column
@@ -171,6 +177,31 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.pickerIndex = m.boardIndex
 		return m, nil
 	}
+	return m, nil
+}
+
+func (m model) updateMoveTask(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	s := msg.String()
+	switch s {
+	case "ctrl+c":
+		return m, tea.Quit
+	case "esc":
+		m.mode = modeNormal
+		return m, nil
+	case "m": // so you can hold m
+		return m, nil
+	}
+	// get number input as int, move task if possible
+	if len(s) == 1 && s[0] >= '1' && s[0] <= '9' {
+		target := int(s[0] - '1')
+		if col, task, ok := m.board().moveTaskToColumn(m.colIndex, m.taskIndex, target); ok {
+			m.colIndex, m.taskIndex = col, task
+			m.persist()
+		}
+		m.mode = modeNormal
+		return m, nil
+	}
+	m.mode = modeNormal
 	return m, nil
 }
 

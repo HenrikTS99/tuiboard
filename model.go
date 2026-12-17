@@ -12,6 +12,7 @@ const (
 	modeNormal mode = iota
 	modeAddTask
 	modeEditTask
+	modeMoveTask
 	modeConfirmDeleteTask
 	modeAddColumn
 	modeRenameColumn

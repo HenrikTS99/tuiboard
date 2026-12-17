@@ -179,6 +179,12 @@ func (m model) footerView() string {
 		content = m.formFooter("New task:", "Enter: save | Esc: cancel")
 	case modeEditTask:
 		content = m.formFooter("Edit task:", "Enter: save | Esc: cancel")
+	case modeMoveTask:
+		max := min(len(m.board().Columns), 9)
+		taskName := m.board().Columns[m.colIndex].Tasks[m.taskIndex].Title
+		content = promptFooter(
+			fmt.Sprintf("Move task '%s' to column 1-%d", taskName, max),
+			fmt.Sprintf("1-%d: move  Esc: cancel", max))
 	case modeConfirmDeleteTask:
 		title := m.board().Columns[m.colIndex].Tasks[m.taskIndex].Title
 		content = confirmFooter("Delete task? " + title)
@@ -221,10 +227,11 @@ func (m model) footerView() string {
 		content = confirmFooter(prompt)
 
 	default:
-		content = helpStyle.Render(
-			"tasks: a add  e edit  d delete  H/J/K/L move 1-9 move to column\n" +
-				"columns: c new  r rename  x collapse  D delete  < > reorder\n" +
-				"h/j/k/l navigate b boards ctrl+c quit",
+		max := min(len(m.board().Columns), 9)
+		content = helpStyle.Render(fmt.Sprintf(
+			"tasks: a add  e edit  d delete  H/J/K/L move  m+1-%d move to column\n"+
+				"columns: c new  r rename  x collapse  D delete  < > reorder\n"+
+				"h/j/k/l navigate  1-%d jump to column  b boards ctrl+c quit", max, max),
 		)
 	}
 	// possible error messages
@@ -235,6 +242,11 @@ func (m model) footerView() string {
 	return content
 }
 
+func promptFooter(label, help string) string {
+	return labelStyle.Render(label) + "\n\n" +
+		helpStyle.Render(help)
+}
+
 func (m model) formFooter(label, help string) string {
 	return labelStyle.Render(label) + "\n" +
 		m.input.View() + "\n\n" +
@@ -242,6 +254,5 @@ func (m model) formFooter(label, help string) string {
 }
 
 func confirmFooter(label string) string {
-	return labelStyle.Render(label) + "\n\n" +
-		helpStyle.Render("y/enter: delete | n/esc: cancel")
+	return promptFooter(label, "y/enter: delete | n/esc: cancel")
 }
