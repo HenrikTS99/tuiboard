@@ -17,7 +17,7 @@ type Task struct {
 	Description string
 }
 
-func initialBoard(title string) Board {
+func createBoard(title string) Board {
 	return Board{
 		Title: title,
 		Columns: []Column{

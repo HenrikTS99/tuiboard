@@ -33,7 +33,7 @@ func (m model) headerView() string {
 }
 
 func (m model) boardView() string {
-	if m.mode == modeBoardPicker {
+	if m.mode == modeBoardPicker || m.mode == modeAddBoard {
 		return m.boardPickerView()
 	}
 	columns := make([]string, 0, len(m.board().Columns))
@@ -174,6 +174,11 @@ func (m model) footerView() string {
 
 	case modeBoardPicker:
 		content = helpStyle.Render("j/k: move  enter: select  a: new  esc: close")
+
+	case modeAddBoard:
+		content = labelStyle.Render("New board:") + "\n" +
+			m.input.View() + "\n\n" +
+			helpStyle.Render("Enter: save | Esc: cancel")
 	default:
 		content = helpStyle.Render(
 			"tasks: a add  e edit  d delete  H/J/K/L move\n" +

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"strconv"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -13,7 +12,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch m.mode {
 		case modeNormal:
 			return m.updateNormal(msg)
-		case modeAddTask, modeEditTask, modeAddColumn, modeRenameColumn:
+		case modeAddTask, modeEditTask, modeAddColumn, modeRenameColumn, modeAddBoard:
 			return m.updateForm(msg)
 		case modeConfirmDeleteTask, modeConfirmDeleteColumn:
 			return m.updateConfirmDelete(msg)
@@ -173,8 +172,12 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "esc":
-		m.mode = modeNormal
 		m.input.Blur()
+		if m.mode == modeAddBoard {
+			m.mode = modeBoardPicker
+		} else {
+			m.mode = modeNormal
+		}
 		return m, nil
 	case "ctrl+c":
 		return m, tea.Quit
@@ -207,6 +210,12 @@ func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			if m.board().renameColumn(title, m.colIndex) {
 				m.persist()
 			}
+		case modeAddBoard:
+			m.boards = append(m.boards, createBoard(title))
+			m.boardIndex = len(m.boards) - 1
+			m.colIndex = 0
+			m.taskIndex = 0
+			m.persist()
 		}
 		m.mode = modeNormal
 		m.input.Blur()
@@ -285,15 +294,10 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.pickerIndex = 0
 		}
 	case "a":
-		m.boards = append(m.boards, initialBoard("Board "+strconv.Itoa(len(m.boards)+1)))
-		m.boardIndex = len(m.boards) - 1
-		m.colIndex = 0
-		m.taskIndex = 0
-		m.persist()
-		m.mode = modeNormal
+		m.mode = modeAddBoard
+		m.input.SetValue("")
+		m.input.Placeholder = "Board title"
+		return m, m.input.Focus()
 	}
-
-	var cmd tea.Cmd
-	m.input, cmd = m.input.Update(msg)
-	return m, cmd
+	return m, nil
 }
