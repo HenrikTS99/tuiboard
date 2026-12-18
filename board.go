@@ -10,13 +10,22 @@ type Board struct {
 type Column struct {
 	Title     string
 	Tasks     []Task
-	Collapsed bool `json:"collapsed,omitempty"`
+	Collapsed bool       `json:"collapsed,omitempty"`
+	Role      columnRole `json:"role,omitempty"` // "mark": move task here on space, "park": move task on backspace
 }
 
 type Task struct {
 	Title,
 	Description string
 }
+
+type columnRole string
+
+const (
+	roleMark columnRole = "mark"
+	rolePark columnRole = "park"
+	roleNone columnRole = ""
+)
 
 func createBoard(title string) Board {
 	return Board{
@@ -197,4 +206,30 @@ func (b *Board) deleteColumn(colIndex int) bool {
 	}
 	b.Columns = append(b.Columns[:colIndex], b.Columns[colIndex+1:]...)
 	return true
+}
+
+func (b *Board) setRole(colIndex int, role columnRole) bool {
+	if colIndex < 0 || colIndex >= len(b.Columns) {
+		return false
+	}
+	// role already applied
+	if b.Columns[colIndex].Role == role {
+		return false
+	}
+	for i := range b.Columns {
+		if i != colIndex && b.Columns[i].Role == role {
+			b.Columns[i].Role = roleNone
+		}
+	}
+	b.Columns[colIndex].Role = role
+	return true
+}
+
+func (b *Board) columnIndexByRole(role columnRole) (int, bool) {
+	for i, col := range b.Columns {
+		if col.Role == role {
+			return i, true
+		}
+	}
+	return -1, false
 }

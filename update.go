@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -161,6 +162,33 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "x":
 		m.board().Columns[m.colIndex].Collapsed = !m.board().Columns[m.colIndex].Collapsed
 		m.persist()
+	// set column as the space target
+	case "M":
+		if ok := m.board().setRole(m.colIndex, roleMark); ok {
+			m.persist()
+			if m.status == "" { // dont overwrite errormsg in m.persist()
+				m.status = fmt.Sprintf("space target: %s", m.board().Columns[m.colIndex].Title)
+			}
+		}
+		return m, nil
+	// set column as backspace target
+	case "P":
+		if ok := m.board().setRole(m.colIndex, rolePark); ok {
+			m.persist()
+			if m.status == "" {
+				m.status = fmt.Sprintf("backspace target: %s", m.board().Columns[m.colIndex].Title)
+			}
+		}
+		return m, nil
+
+	// send task to space target
+	case "space":
+		m.sendTaskToColumnRole(roleMark)
+		return m, nil
+	// send task to backspace target
+	case "backspace":
+		m.sendTaskToColumnRole(rolePark)
+		return m, nil
 
 	// delete column
 	case "D":
@@ -178,6 +206,34 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	return m, nil
+}
+
+func (m *model) sendTaskToColumnRole(role columnRole) {
+	if !m.board().validTaskIndex(m.colIndex, m.taskIndex) {
+		return
+	}
+	setKey := "M"
+	if role == rolePark {
+		setKey = "P"
+	}
+	triggerKey := "space"
+	if role == rolePark {
+		triggerKey = "backspace"
+	}
+	if target, ok := m.board().columnIndexByRole(role); ok {
+		if target == m.colIndex {
+			m.status = fmt.Sprintf(
+				"task is already in %s target (%s)",
+				triggerKey, m.board().Columns[m.colIndex].Title)
+			return
+		}
+		if _, _, moved := m.board().moveTaskToColumn(m.colIndex, m.taskIndex, target); moved {
+			m.clampSelection()
+			m.persist()
+		}
+	} else {
+		m.status = fmt.Sprintf("no %s target set (%s to set)", triggerKey, setKey)
+	}
 }
 
 func (m model) updateMoveTask(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
