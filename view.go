@@ -229,7 +229,7 @@ func (m model) footerView() string {
 	default:
 		max := min(len(m.board().Columns), 9)
 		content = helpStyle.Render(fmt.Sprintf(
-			"tasks: a add  e edit  d delete  H/J/K/L move  m+1-%d move to column\n"+
+			"tasks: a add  e edit  d delete  enter advance  H/J/K/L move  m+1-%d move to column\n"+
 				"columns: c new  r rename  x collapse  D delete  < > reorder\n"+
 				"targets: M set space target  P set backspace target  space send task  backspace send task\n"+
 				"h/j/k/l navigate  1-%d jump to column  b boards ctrl+c quit", max, max),

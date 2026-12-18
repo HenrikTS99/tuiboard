@@ -104,6 +104,16 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.taskIndex = taskIndex
 			m.persist()
 		}
+	// advance task one step to the right (not wrapping)
+	case "enter":
+		if m.colIndex+1 >= len(m.board().Columns) {
+			return m, nil
+		}
+		if colIndex, taskIndex, ok := m.board().moveTask(m.colIndex, m.taskIndex, moveRight); ok {
+			m.colIndex = colIndex
+			m.taskIndex = taskIndex
+			m.persist()
+		}
 	// enter Move task mode, so tasks can be moved by m+column number
 	case "m":
 		if m.board().validTaskIndex(m.colIndex, m.taskIndex) {
