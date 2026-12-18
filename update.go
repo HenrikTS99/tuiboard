@@ -33,7 +33,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
-	m.status = ""
+	m.clearStatus()
 	s := msg.String()
 
 	// numbers 1-9 jump to column
@@ -177,7 +177,7 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		if ok := m.board().setRole(m.colIndex, roleMark); ok {
 			m.persist()
 			if m.status == "" { // dont overwrite errormsg in m.persist()
-				m.status = fmt.Sprintf("space target: %s", m.board().Columns[m.colIndex].Title)
+				m.setStatus(fmt.Sprintf("space target: %s", m.board().Columns[m.colIndex].Title))
 			}
 		}
 		return m, nil
@@ -186,7 +186,7 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		if ok := m.board().setRole(m.colIndex, rolePark); ok {
 			m.persist()
 			if m.status == "" {
-				m.status = fmt.Sprintf("backspace target: %s", m.board().Columns[m.colIndex].Title)
+				m.setStatus(fmt.Sprintf("backspace target: %s", m.board().Columns[m.colIndex].Title))
 			}
 		}
 		return m, nil
@@ -203,7 +203,7 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	// delete column
 	case "D":
 		if len(m.board().Columns) <= 1 {
-			m.status = "can't delete last column"
+			m.setError("can't delete last column")
 			return m, nil
 		}
 		m.mode = modeConfirmDeleteColumn
@@ -232,9 +232,9 @@ func (m *model) sendTaskToColumnRole(role columnRole) {
 	}
 	if target, ok := m.board().columnIndexByRole(role); ok {
 		if target == m.colIndex {
-			m.status = fmt.Sprintf(
+			m.setStatus(fmt.Sprintf(
 				"task is already in %s target (%s)",
-				triggerKey, m.board().Columns[m.colIndex].Title)
+				triggerKey, m.board().Columns[m.colIndex].Title))
 			return
 		}
 		if _, _, moved := m.board().moveTaskToColumn(m.colIndex, m.taskIndex, target); moved {
@@ -242,7 +242,7 @@ func (m *model) sendTaskToColumnRole(role columnRole) {
 			m.persist()
 		}
 	} else {
-		m.status = fmt.Sprintf("no %s target set (%s to set)", triggerKey, setKey)
+		m.setError(fmt.Sprintf("no %s target set (%s to set)", triggerKey, setKey))
 	}
 }
 
@@ -389,7 +389,7 @@ func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 }
 
 func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
-	m.status = ""
+	m.clearStatus()
 	switch msg.String() {
 	case "esc":
 		m.mode = modeNormal
@@ -433,7 +433,7 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 	case "d":
 		if len(m.boards) <= 1 {
-			m.status = "can't delete last board"
+			m.setError("can't delete last board")
 			return m, nil
 		}
 		m.mode = modeConfirmDeleteBoard

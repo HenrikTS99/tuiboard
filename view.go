@@ -16,9 +16,10 @@ var (
 )
 
 var (
-	labelStyle  = lipgloss.NewStyle().Bold(true).Foreground(activeAccent)
-	helpStyle   = lipgloss.NewStyle().Foreground(inactiveTitle)
-	statusStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("196"))
+	labelStyle     = lipgloss.NewStyle().Bold(true).Foreground(activeAccent)
+	helpStyle      = lipgloss.NewStyle().Foreground(inactiveTitle)
+	statusStyle    = lipgloss.NewStyle().Foreground(lipgloss.Color("114")).Bold(true)
+	statusErrStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("196")).Bold(true)
 )
 
 func (m model) View() tea.View {
@@ -237,7 +238,11 @@ func (m model) footerView() string {
 	}
 	// possible error messages
 	if m.status != "" {
-		content += "\n" + statusStyle.Render(m.status)
+		style := statusStyle
+		if m.statusError {
+			style = statusErrStyle
+		}
+		content += "\n" + style.Render(m.status)
 	}
 
 	return content

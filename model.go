@@ -42,6 +42,7 @@ type model struct {
 	input       textinput.Model
 	storePath   string
 	status      string
+	statusError bool
 
 	baseStyle lipgloss.Style
 }
@@ -83,9 +84,9 @@ func (m model) Init() tea.Cmd {
 func (m *model) persist() {
 	s := Store{Current: m.boardIndex, Boards: m.boards}
 	if err := saveStore(m.storePath, s); err != nil {
-		m.status = "save failed: " + err.Error()
+		m.setError("save failed: " + err.Error())
 	} else {
-		m.status = ""
+		m.clearStatus()
 	}
 }
 
@@ -144,4 +145,18 @@ func (m *model) openInput(mode mode, value, placeholder string) tea.Cmd {
 	m.input.SetValue(value)
 	m.input.Placeholder = placeholder
 	return m.input.Focus()
+}
+
+func (m *model) setStatus(msg string) {
+	m.status = msg
+	m.statusError = false
+}
+
+func (m *model) setError(msg string) {
+	m.status = msg
+	m.statusError = true
+}
+
+func (m *model) clearStatus() {
+	m.status, m.statusError = "", false
 }
