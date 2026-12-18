@@ -61,7 +61,7 @@ func initialModel() (model, error) {
 		return model{}, err
 	}
 
-	return model{
+	m := model{
 		boards:      store.Boards,
 		boardIndex:  store.Current,
 		pickerIndex: store.Current,
@@ -71,7 +71,9 @@ func initialModel() (model, error) {
 		input:       ti,
 		baseStyle:   lipgloss.NewStyle(),
 		storePath:   path,
-	}, nil
+	}
+	m.focusFirstExpandedColumn()
+	return m, nil
 }
 
 func (m model) Init() tea.Cmd {
@@ -130,6 +132,11 @@ func (m *model) clampSelection() {
 	if m.taskIndex < 0 {
 		m.taskIndex = 0
 	}
+}
+
+func (m *model) focusFirstExpandedColumn() {
+	m.colIndex = max(m.board().firstExpandedColumnIndex(), 0)
+	m.taskIndex = 0
 }
 
 func (m *model) openInput(mode mode, value, placeholder string) tea.Cmd {

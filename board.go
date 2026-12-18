@@ -31,9 +31,10 @@ func createBoard(title string) Board {
 	return Board{
 		Title: title,
 		Columns: []Column{
+			{Title: "Not Now", Role: rolePark, Collapsed: true},
 			createColumn("Todo"),
 			createColumn("In Progress"),
-			createColumn("Done"),
+			{Title: "Done", Role: roleMark, Collapsed: true},
 		},
 	}
 }
@@ -232,4 +233,13 @@ func (b *Board) columnIndexByRole(role columnRole) (int, bool) {
 		}
 	}
 	return -1, false
+}
+
+func (b *Board) firstExpandedColumnIndex() int {
+	for i := range b.Columns {
+		if !b.Columns[i].Collapsed {
+			return i
+		}
+	}
+	return -1
 }

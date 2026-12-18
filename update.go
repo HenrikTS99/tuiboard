@@ -305,8 +305,7 @@ func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		case modeAddBoard:
 			m.boards = append(m.boards, createBoard(title))
 			m.boardIndex = len(m.boards) - 1
-			m.colIndex = 0
-			m.taskIndex = 0
+			m.focusFirstExpandedColumn()
 			m.persist()
 
 		case modeRenameBoard:
@@ -363,8 +362,7 @@ func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 					if m.boardIndex >= len(m.boards) {
 						m.boardIndex = len(m.boards) - 1
 					}
-					m.colIndex = 0
-					m.taskIndex = 0
+					m.focusFirstExpandedColumn()
 				}
 				if m.pickerIndex >= len(m.boards) {
 					m.pickerIndex = len(m.boards) - 1
@@ -391,8 +389,7 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 	case "enter":
 		m.boardIndex = m.pickerIndex
-		m.colIndex = 0
-		m.taskIndex = 0
+		m.focusFirstExpandedColumn()
 		m.persist()
 		m.mode = modeNormal
 		return m, nil
