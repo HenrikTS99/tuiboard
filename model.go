@@ -94,6 +94,15 @@ func (m *model) board() *Board {
 	return &m.boards[m.boardIndex]
 }
 
+func (m *model) switchToBoard(target int) bool {
+	if target < 0 || target >= len(m.boards) {
+		return false
+	}
+	m.boardIndex = target
+	m.focusFirstExpandedColumn()
+	return true
+}
+
 func (m *model) deleteBoard(boardIndex int) bool {
 	if boardIndex < 0 || boardIndex >= len(m.boards) {
 		return false

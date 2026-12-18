@@ -389,8 +389,9 @@ func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 }
 
 func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	s := msg.String()
 	m.clearStatus()
-	switch msg.String() {
+	switch s {
 	case "esc":
 		m.mode = modeNormal
 		return m, nil
@@ -398,10 +399,10 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 
 	case "enter":
-		m.boardIndex = m.pickerIndex
-		m.focusFirstExpandedColumn()
-		m.persist()
-		m.mode = modeNormal
+		if m.switchToBoard(m.pickerIndex) {
+			m.persist()
+			m.mode = modeNormal
+		}
 		return m, nil
 
 	case "up", "k":
@@ -438,5 +439,14 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 		m.mode = modeConfirmDeleteBoard
 	}
+	if len(s) == 1 && s[0] >= '1' && s[0] <= '9' {
+		target := int(s[0] - '1')
+		if ok := m.switchToBoard(target); ok {
+			m.persist()
+			m.mode = modeNormal
+		}
+		return m, nil
+	}
+
 	return m, nil
 }

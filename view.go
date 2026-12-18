@@ -23,20 +23,36 @@ var (
 )
 
 func (m model) View() tea.View {
-	content := m.baseStyle.
-		Render(
-			lipgloss.JoinVertical(lipgloss.Left,
-				m.headerView(),
-				m.boardView(),
-				"",
-				m.footerView(),
-			),
-		)
+	content := m.baseStyle.Render(
+		lipgloss.JoinVertical(lipgloss.Left,
+			m.headerView(),
+			"",
+			m.boardView(),
+			"",
+			m.footerView(),
+		),
+	)
 	return tea.NewView(content)
 }
 
 func (m model) headerView() string {
-	return m.baseStyle.Bold(true).Render(m.board().Title)
+	boards := make([]string, 0, len(m.boards)*2)
+	for i := range m.boards {
+		boards = append(boards, m.boardHeaderView(i))
+		if i < len(m.boards)-1 {
+			boards = append(boards, helpStyle.Render(" | "))
+		}
+	}
+	return m.baseStyle.PaddingLeft(1).Render(lipgloss.JoinHorizontal(lipgloss.Top, boards...))
+}
+
+func (m model) boardHeaderView(i int) string {
+	title := m.boards[i].Title
+	style := m.baseStyle.Foreground(inactiveTitle)
+	if i == m.boardIndex {
+		style = style.Bold(true).Foreground(activeAccent)
+	}
+	return style.Render(title)
 }
 
 func (m model) boardView() string {
@@ -209,7 +225,9 @@ func (m model) footerView() string {
 
 	// boards
 	case modeBoardPicker:
-		content = helpStyle.Render("j/k: move  enter: select  a: new  r: rename  d: delete  esc: close")
+		content = helpStyle.Render(fmt.Sprintf(
+			"j/k: move  1-%d/enter: select  a: new  r: rename  d: delete  esc: close",
+			min(len(m.boards), 9)))
 	case modeAddBoard:
 		content = m.formFooter("New board:", "Enter: save | Esc: cancel")
 	case modeRenameBoard:
