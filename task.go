@@ -1,0 +1,114 @@
+package main
+
+type Task struct {
+	Title       string
+	Description string
+}
+
+func (b *Board) addTask(title string, colIndex int) int {
+	if colIndex < 0 || colIndex >= len(b.Columns) {
+		return -1
+	}
+
+	task := Task{
+		Title:       title,
+		Description: "desc",
+	}
+	b.Columns[colIndex].Tasks = append(b.Columns[colIndex].Tasks, task)
+	return len(b.Columns[colIndex].Tasks) - 1
+}
+
+func (b *Board) editTask(title string, colIndex, taskIndex int) bool {
+	if !b.validTaskIndex(colIndex, taskIndex) || title == "" {
+		return false
+	}
+	b.Columns[colIndex].Tasks[taskIndex].Title = title
+	return true
+}
+
+func (b *Board) deleteTask(colIndex, taskIndex int) bool {
+	if !b.validTaskIndex(colIndex, taskIndex) {
+		return false
+	}
+	tasks := b.Columns[colIndex].Tasks
+	// delete task in taskIndex
+	b.Columns[colIndex].Tasks = append(tasks[:taskIndex], tasks[taskIndex+1:]...)
+	return true
+}
+
+func (b *Board) validTaskIndex(colIndex, taskIndex int) bool {
+	if colIndex < 0 || colIndex >= len(b.Columns) {
+		return false
+	}
+	tasks := b.Columns[colIndex].Tasks
+	return taskIndex >= 0 && taskIndex < len(tasks)
+}
+
+func (b *Board) moveTask(colIndex, taskIndex int, dir direction) (newCol, newTask int, ok bool) {
+	if !b.validTaskIndex(colIndex, taskIndex) {
+		return 0, 0, false
+	}
+	tasks := b.Columns[colIndex].Tasks
+	last := len(tasks) - 1
+
+	switch dir {
+	case moveLeft, moveRight:
+		destCol := colIndex - 1
+		if dir == moveRight {
+			destCol = colIndex + 1
+		}
+		if destCol < 0 {
+			destCol = len(b.Columns) - 1
+		} else if destCol >= len(b.Columns) {
+			destCol = 0
+		}
+		if destCol == colIndex {
+			return 0, 0, false
+		}
+
+		task := tasks[taskIndex]
+		b.Columns[destCol].Tasks = append(b.Columns[destCol].Tasks, task)
+		b.deleteTask(colIndex, taskIndex)
+		return destCol, len(b.Columns[destCol].Tasks) - 1, true
+
+	case moveUp:
+		if len(tasks) <= 1 {
+			return 0, 0, false
+		}
+		if taskIndex == 0 {
+			b.Columns[colIndex].Tasks = append(tasks[1:], tasks[0])
+			return colIndex, last, true
+		}
+		// switch pos, go reads both values before writing: no temp var needed
+		tasks[taskIndex], tasks[taskIndex-1] = tasks[taskIndex-1], tasks[taskIndex]
+		return colIndex, taskIndex - 1, true
+
+	case moveDown:
+		if len(tasks) <= 1 {
+			return 0, 0, false
+		}
+		if taskIndex == last {
+			// wraps last task to the front of the column
+			b.Columns[colIndex].Tasks = append([]Task{tasks[last]}, tasks[:last]...)
+			return colIndex, 0, true
+		}
+		// switch pos
+		tasks[taskIndex], tasks[taskIndex+1] = tasks[taskIndex+1], tasks[taskIndex]
+		return colIndex, taskIndex + 1, true
+
+	}
+	return 0, 0, false
+}
+
+func (b *Board) moveTaskToColumn(colIndex, taskIndex, targetCol int) (newCol, newTask int, ok bool) {
+	if !b.validTaskIndex(colIndex, taskIndex) || colIndex == targetCol {
+		return 0, 0, false
+	}
+	if targetCol < 0 || targetCol >= len(b.Columns) {
+		return 0, 0, false
+	}
+	task := b.Columns[colIndex].Tasks[taskIndex]
+	b.Columns[targetCol].Tasks = append(b.Columns[targetCol].Tasks, task)
+	b.deleteTask(colIndex, taskIndex)
+	return targetCol, len(b.Columns[targetCol].Tasks) - 1, true
+}
