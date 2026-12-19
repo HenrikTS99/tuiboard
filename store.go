@@ -7,6 +7,8 @@ import (
 	"slices"
 )
 
+const recentLimit = 5
+
 type Store struct {
 	Current int      `json:"current"`
 	Recent  []string `json:"recent"`
@@ -77,7 +79,7 @@ func normalizeStore(s Store) Store {
 	}
 	s.Recent = recent
 	// active board must always be first recent board
-	s.Recent = touchRecent(s.Recent, s.Boards[s.Current].ID, 5)
+	s.Recent = touchRecent(s.Recent, s.Boards[s.Current].ID)
 	return s
 }
 
@@ -92,7 +94,7 @@ func saveStore(path string, s Store) error {
 	return os.WriteFile(path, data, 0o644)
 }
 
-func touchRecent(recent []string, id string, max int) []string {
+func touchRecent(recent []string, id string) []string {
 	if id == "" {
 		return recent
 	}
@@ -103,8 +105,8 @@ func touchRecent(recent []string, id string, max int) []string {
 	// add id to beginning of slice
 	recent = append([]string{id}, recent...)
 	// trim if bigger than max
-	if len(recent) > max {
-		recent = recent[:max]
+	if len(recent) > recentLimit {
+		recent = recent[:recentLimit]
 	}
 	return recent
 }

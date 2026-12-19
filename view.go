@@ -228,7 +228,7 @@ func (m model) footerView() string {
 	case modeBoardPicker:
 		content = helpStyle.Render(fmt.Sprintf(
 			"j/k: move  1-%d/enter: select  a: new  r: rename  d: delete  esc: close",
-			min(len(m.recentBoardIndexes()), 5)))
+			min(len(m.recentBoardIndexes()), recentLimit)))
 	case modeAddBoard:
 		content = m.formFooter("New board:", "Enter: save | Esc: cancel")
 	case modeRenameBoard:

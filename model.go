@@ -103,7 +103,7 @@ func (m *model) switchToBoard(target int) bool {
 		return false
 	}
 	m.boardIndex = target
-	m.recent = touchRecent(m.recent, m.board().ID, 5)
+	m.recent = touchRecent(m.recent, m.board().ID)
 	m.focusFirstExpandedColumn()
 	return true
 }
@@ -134,7 +134,7 @@ func (m *model) deleteBoard(index int) bool {
 
 	m.focusFirstExpandedColumn()
 	m.recent = removeRecent(m.recent, deletedID)
-	m.recent = touchRecent(m.recent, m.board().ID, 5)
+	m.recent = touchRecent(m.recent, m.board().ID)
 	return true
 }
 
