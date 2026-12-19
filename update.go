@@ -314,9 +314,9 @@ func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			}
 		case modeAddBoard:
 			m.boards = append(m.boards, createBoard(title))
-			m.boardIndex = len(m.boards) - 1
-			m.focusFirstExpandedColumn()
-			m.persist()
+			if m.switchToBoard(len(m.boards) - 1) {
+				m.persist()
+			}
 
 		case modeRenameBoard:
 			m.boards[m.pickerIndex].rename(title)
@@ -363,20 +363,7 @@ func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			}
 
 		case modeConfirmDeleteBoard:
-			deletedIndex := m.pickerIndex
-			if m.deleteBoard(deletedIndex) {
-				if deletedIndex < m.boardIndex {
-					m.boardIndex--
-				} else if deletedIndex == m.boardIndex {
-					// active board deleted: pick nearest
-					if m.boardIndex >= len(m.boards) {
-						m.boardIndex = len(m.boards) - 1
-					}
-					m.focusFirstExpandedColumn()
-				}
-				if m.pickerIndex >= len(m.boards) {
-					m.pickerIndex = len(m.boards) - 1
-				}
+			if m.deleteBoard(m.pickerIndex) {
 				m.persist()
 			}
 			m.mode = modeBoardPicker
@@ -440,10 +427,13 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.mode = modeConfirmDeleteBoard
 	}
 	if len(s) == 1 && s[0] >= '1' && s[0] <= '9' {
+		boardIndexes := m.recentBoardIndexes()
 		target := int(s[0] - '1')
-		if ok := m.switchToBoard(target); ok {
-			m.persist()
-			m.mode = modeNormal
+		if target < len(boardIndexes) {
+			if ok := m.switchToBoard(boardIndexes[target]); ok {
+				m.persist()
+				m.mode = modeNormal
+			}
 		}
 		return m, nil
 	}

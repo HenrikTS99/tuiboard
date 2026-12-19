@@ -1,6 +1,8 @@
 package main
 
 import (
+	"slices"
+
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -33,6 +35,7 @@ const (
 )
 
 type model struct {
+	recent      []string
 	boards      []Board
 	boardIndex  int
 	pickerIndex int // index for boardPicker
@@ -63,6 +66,7 @@ func initialModel() (model, error) {
 	}
 
 	m := model{
+		recent:      store.Recent,
 		boards:      store.Boards,
 		boardIndex:  store.Current,
 		pickerIndex: store.Current,
@@ -82,7 +86,7 @@ func (m model) Init() tea.Cmd {
 }
 
 func (m *model) persist() {
-	s := Store{Current: m.boardIndex, Boards: m.boards}
+	s := Store{Current: m.boardIndex, Recent: m.recent, Boards: m.boards}
 	if err := saveStore(m.storePath, s); err != nil {
 		m.setError("save failed: " + err.Error())
 	} else {
@@ -99,16 +103,49 @@ func (m *model) switchToBoard(target int) bool {
 		return false
 	}
 	m.boardIndex = target
+	m.recent = touchRecent(m.recent, m.board().ID, 5)
 	m.focusFirstExpandedColumn()
 	return true
 }
 
-func (m *model) deleteBoard(boardIndex int) bool {
-	if boardIndex < 0 || boardIndex >= len(m.boards) {
+func (m *model) recentBoardIndexes() []int {
+	indexes := make([]int, 0, len(m.recent))
+	for _, id := range m.recent {
+		idx := slices.IndexFunc(m.boards, func(b Board) bool {
+			return b.ID == id
+		})
+		if idx != -1 {
+			indexes = append(indexes, idx)
+		}
+	}
+	return indexes
+}
+
+func (m *model) deleteBoard(index int) bool {
+	if index < 0 || index >= len(m.boards) || len(m.boards) <= 1 {
 		return false
 	}
-	m.boards = append(m.boards[:boardIndex], m.boards[boardIndex+1:]...)
+
+	deletedID := m.boards[index].ID
+	m.boards = append(m.boards[:index], m.boards[index+1:]...)
+
+	m.boardIndex = indexAfterDelete(m.boardIndex, index, len(m.boards))
+	m.pickerIndex = indexAfterDelete(m.pickerIndex, index, len(m.boards))
+
+	m.focusFirstExpandedColumn()
+	m.recent = removeRecent(m.recent, deletedID)
+	m.recent = touchRecent(m.recent, m.board().ID, 5)
 	return true
+}
+
+func indexAfterDelete(i, deleted, length int) int {
+	if i > deleted {
+		return i - 1
+	}
+	if i >= length {
+		return length - 1
+	}
+	return i
 }
 
 // helper if view is in board picker

@@ -36,23 +36,24 @@ func (m model) View() tea.View {
 }
 
 func (m model) headerView() string {
-	boards := make([]string, 0, len(m.boards)*2)
-	for i := range m.boards {
-		boards = append(boards, m.boardHeaderView(i))
-		if i < len(m.boards)-1 {
-			boards = append(boards, helpStyle.Render(" | "))
+	boardIndexes := m.recentBoardIndexes()
+	boardsHeaderStr := make([]string, 0, len(boardIndexes)*2)
+	for i, boardIndex := range boardIndexes {
+		boardsHeaderStr = append(boardsHeaderStr, m.boardHeaderView(boardIndex, i+1))
+		if i < len(boardIndexes)-1 {
+			boardsHeaderStr = append(boardsHeaderStr, helpStyle.Render(" | "))
 		}
 	}
-	return m.baseStyle.PaddingLeft(1).Render(lipgloss.JoinHorizontal(lipgloss.Top, boards...))
+	return m.baseStyle.PaddingLeft(1).Render(lipgloss.JoinHorizontal(lipgloss.Top, boardsHeaderStr...))
 }
 
-func (m model) boardHeaderView(i int) string {
-	title := m.boards[i].Title
+func (m model) boardHeaderView(boardIndex, recentIndex int) string {
+	title := m.boards[boardIndex].Title
 	style := m.baseStyle.Foreground(inactiveTitle)
-	if i == m.boardIndex {
+	if boardIndex == m.boardIndex {
 		style = style.Bold(true).Foreground(activeAccent)
 	}
-	return style.Render(title)
+	return style.Render(fmt.Sprintf("%d %s", recentIndex, title))
 }
 
 func (m model) boardView() string {
@@ -227,7 +228,7 @@ func (m model) footerView() string {
 	case modeBoardPicker:
 		content = helpStyle.Render(fmt.Sprintf(
 			"j/k: move  1-%d/enter: select  a: new  r: rename  d: delete  esc: close",
-			min(len(m.boards), 9)))
+			min(len(m.recentBoardIndexes()), 5)))
 	case modeAddBoard:
 		content = m.formFooter("New board:", "Enter: save | Esc: cancel")
 	case modeRenameBoard:

@@ -4,11 +4,13 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 )
 
 type Store struct {
-	Current int     `json:"current"`
-	Boards  []Board `json:"boards"`
+	Current int      `json:"current"`
+	Recent  []string `json:"recent"`
+	Boards  []Board  `json:"boards"`
 }
 
 // returns the path used to persist app data
@@ -25,11 +27,13 @@ func dataFilePath() (string, error) {
 	return filepath.Join(dir, "tuiboard", "boards.json"), nil
 }
 
-// If no board saved, create standard KanBan board
+// If no boards saved, create standard KanBan board
 func defaultStore() Store {
+	board := createBoard("Board 1")
 	return Store{
 		Current: 0,
-		Boards:  []Board{createBoard("Board 1")},
+		Recent:  []string{board.ID},
+		Boards:  []Board{board},
 	}
 }
 
@@ -51,12 +55,29 @@ func loadStore(path string) (Store, error) {
 }
 
 func normalizeStore(s Store) Store {
+	// if no board, initialize default store
 	if len(s.Boards) == 0 {
 		s = defaultStore()
 	}
 	if s.Current < 0 || s.Current >= len(s.Boards) {
 		s.Current = 0
 	}
+
+	// map of valid IDs
+	valid := map[string]bool{}
+	for _, b := range s.Boards {
+		valid[b.ID] = true
+	}
+	recent := make([]string, 0, len(s.Recent))
+	// add valid IDs to recent (remove duplicates, empty IDs)
+	for _, id := range s.Recent {
+		if id != "" && valid[id] && !slices.Contains(recent, id) {
+			recent = append(recent, id)
+		}
+	}
+	s.Recent = recent
+	// active board must always be first recent board
+	s.Recent = touchRecent(s.Recent, s.Boards[s.Current].ID, 5)
 	return s
 }
 
@@ -69,4 +90,27 @@ func saveStore(path string, s Store) error {
 		return err
 	}
 	return os.WriteFile(path, data, 0o644)
+}
+
+func touchRecent(recent []string, id string, max int) []string {
+	if id == "" {
+		return recent
+	}
+	// first remove id if in recent
+	if i := slices.Index(recent, id); i != -1 {
+		recent = slices.Delete(recent, i, i+1)
+	}
+	// add id to beginning of slice
+	recent = append([]string{id}, recent...)
+	// trim if bigger than max
+	if len(recent) > max {
+		recent = recent[:max]
+	}
+	return recent
+}
+
+func removeRecent(recent []string, id string) []string {
+	return slices.DeleteFunc(recent, func(v string) bool {
+		return v == id // remove elements where true
+	})
 }
