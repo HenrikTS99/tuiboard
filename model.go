@@ -35,17 +35,18 @@ const (
 )
 
 type model struct {
-	recent      []string
-	boards      []Board
-	boardIndex  int
-	pickerIndex int // index for boardPicker
-	colIndex    int
-	taskIndex   int
-	mode        mode
-	input       textinput.Model
-	storePath   string
-	status      string
-	statusError bool
+	recent       []string
+	boards       []Board
+	boardIndex   int
+	showArchived bool
+	pickerIndex  int // index for boardPicker
+	colIndex     int
+	taskIndex    int
+	mode         mode
+	input        textinput.Model
+	storePath    string
+	status       string
+	statusError  bool
 
 	baseStyle lipgloss.Style
 }
@@ -121,6 +122,51 @@ func (m *model) recentBoardIndexes() []int {
 	return indexes
 }
 
+func (m *model) visibleBoardIndexes() []int {
+	nonArchived := make([]int, 0, len(m.boards))
+	archived := make([]int, 0, len(m.boards))
+	for i, b := range m.boards {
+		if b.Archived {
+			archived = append(archived, i)
+		} else {
+			nonArchived = append(nonArchived, i)
+		}
+	}
+	if m.showArchived {
+		return append(nonArchived, archived...)
+	}
+	return nonArchived
+}
+
+func (m *model) toggleBoardArchive(index int) bool {
+	if index < 0 || index >= len(m.boards) {
+		return false
+	}
+	board := &m.boards[index]
+	board.Archived = !board.Archived
+	return true
+}
+
+func (m *model) archivedBoardCount() int {
+	n := 0
+	for _, b := range m.boards {
+		if b.Archived {
+			n++
+		}
+	}
+	return n
+}
+
+// check if any visible board exists
+func (m *model) ensurePickerSelection() bool {
+	m.clampPickerSelection()
+	if !slices.Contains(m.visibleBoardIndexes(), m.pickerIndex) {
+		m.setError("no visible boards: press v to show archived or a to add")
+		return false
+	}
+	return true
+}
+
 func (m *model) deleteBoard(index int) bool {
 	if index < 0 || index >= len(m.boards) || len(m.boards) <= 1 {
 		return false
@@ -153,6 +199,7 @@ func (m model) inBoardPicker() bool {
 	return m.mode == modeBoardPicker || m.mode == modeAddBoard || m.mode == modeRenameBoard || m.mode == modeConfirmDeleteBoard
 }
 
+// clamp task/column selection
 func (m *model) clampSelection() {
 	// clamp colIndex
 	cols := m.board().Columns
@@ -179,6 +226,27 @@ func (m *model) clampSelection() {
 	if m.taskIndex < 0 {
 		m.taskIndex = 0
 	}
+}
+
+// clamp picker selection when only viewing non-archived boards
+func (m *model) clampPickerSelection() {
+	visible := m.visibleBoardIndexes()
+	if len(visible) == 0 {
+		m.pickerIndex = 0
+		return
+	}
+	if slices.Contains(visible, m.pickerIndex) {
+		return
+	}
+	// get closest visible board to index
+	best := visible[0]
+	for _, idx := range visible {
+		if idx > m.pickerIndex {
+			break
+		}
+		best = idx
+	}
+	m.pickerIndex = best
 }
 
 func (m *model) focusFirstExpandedColumn() {

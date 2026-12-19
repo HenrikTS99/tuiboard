@@ -9,9 +9,10 @@ import (
 )
 
 type Board struct {
-	ID      string `json:"id"`
-	Title   string
-	Columns []Column
+	ID       string `json:"id"`
+	Title    string
+	Columns  []Column
+	Archived bool
 }
 
 type Column struct {

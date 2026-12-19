@@ -49,6 +49,9 @@ func (m model) headerView() string {
 
 func (m model) boardHeaderView(boardIndex, recentIndex int) string {
 	title := m.boards[boardIndex].Title
+	if m.boards[boardIndex].Archived {
+		title += " (archived)"
+	}
 	style := m.baseStyle.Foreground(inactiveTitle)
 	if boardIndex == m.boardIndex {
 		style = style.Bold(true).Foreground(activeAccent)
@@ -146,7 +149,7 @@ func (m model) columnView(i int) string {
 }
 
 func (m model) boardPickerView() string {
-	const width = 30
+	const width = 40
 	const innerWidth = width - 4
 
 	block := m.baseStyle.
@@ -166,7 +169,8 @@ func (m model) boardPickerView() string {
 	lines := []string{
 		titleStyle.Render("Select board"),
 	}
-	for i, board := range m.boards {
+	for _, i := range m.visibleBoardIndexes() {
+		board := m.boards[i]
 		cursor := "  "
 		if m.pickerIndex == i {
 			cursor = "> "
@@ -180,11 +184,27 @@ func (m model) boardPickerView() string {
 		if n == 1 {
 			label = "task"
 		}
-		line := fmt.Sprintf("%s%s %s (%d %s)", cursor, active, board.Title, n, label)
+		parts := []string{fmt.Sprintf("%d %s", n, label)}
+		if board.Archived {
+			parts = append(parts, "archived")
+		}
+		line := fmt.Sprintf("%s%s %s (%s)", cursor, active, board.Title, strings.Join(parts, ", "))
+		if board.Archived {
+			line = m.baseStyle.Foreground(inactiveTitle).Render(line)
+		}
 		if i == m.pickerIndex {
 			line = m.baseStyle.Bold(true).Foreground(activeTask).Render(line)
 		}
 		lines = append(lines, line)
+	}
+	if n := m.archivedBoardCount(); n > 0 && !m.showArchived {
+		label := "boards"
+		if n == 1 {
+			label = "board"
+		}
+		lines = append(lines, "")
+		lines = append(lines, helpStyle.Render(
+			fmt.Sprintf("%d archived %s hidden, v to show", n, label)))
 	}
 	return block.Render(strings.Join(lines, "\n"))
 }
@@ -227,7 +247,7 @@ func (m model) footerView() string {
 	// boards
 	case modeBoardPicker:
 		content = helpStyle.Render(fmt.Sprintf(
-			"j/k: move  1-%d/enter: select  a: new  r: rename  d: delete  esc: close",
+			"j/k: move  1-%d/enter: select  x: archive  v: archived  a: new  r: rename  d: delete  esc: close",
 			min(len(m.recentBoardIndexes()), recentLimit)))
 	case modeAddBoard:
 		content = m.formFooter("New board:", "Enter: save | Esc: cancel")

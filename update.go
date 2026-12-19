@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -213,6 +214,7 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "b":
 		m.mode = modeBoardPicker
 		m.pickerIndex = m.boardIndex
+		m.clampPickerSelection() // incase selected board is archived and only showing unarchived
 		return m, nil
 	}
 	return m, nil
@@ -378,6 +380,9 @@ func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	s := msg.String()
 	m.clearStatus()
+
+	visible := m.visibleBoardIndexes()
+	pos := slices.Index(visible, m.pickerIndex)
 	switch s {
 	case "esc":
 		m.mode = modeNormal
@@ -386,6 +391,9 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 
 	case "enter":
+		if ok := m.ensurePickerSelection(); !ok {
+			return m, nil
+		}
 		if m.switchToBoard(m.pickerIndex) {
 			m.persist()
 			m.mode = modeNormal
@@ -393,33 +401,56 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case "up", "k":
-		if len(m.boards) == 0 {
+		if len(visible) == 0 {
 			return m, nil
 		}
-		if m.pickerIndex > 0 {
-			m.pickerIndex--
+		if pos > 0 {
+			pos--
 		} else {
-			m.pickerIndex = len(m.boards) - 1
+			pos = len(visible) - 1
 		}
+		m.pickerIndex = visible[pos]
 	case "down", "j":
-		if len(m.boards) == 0 {
+		if len(visible) == 0 {
 			return m, nil
 		}
-		if m.pickerIndex < len(m.boards)-1 {
-			m.pickerIndex++
+		if pos < len(visible)-1 {
+			pos++
 		} else {
-			m.pickerIndex = 0
+			pos = 0
 		}
+		m.pickerIndex = visible[pos]
 
 	case "a":
 		return m, m.openInput(modeAddBoard, "", "Board title")
 
 	case "r":
+		if ok := m.ensurePickerSelection(); !ok {
+			return m, nil
+		}
 		return m, m.openInput(
 			modeRenameBoard, m.boards[m.pickerIndex].Title,
 			"Board title")
+	// toggle archive
+	case "x":
+		if ok := m.ensurePickerSelection(); !ok {
+			return m, nil
+		}
+		if ok := m.toggleBoardArchive(m.pickerIndex); ok {
+			m.clampPickerSelection()
+			m.persist()
+		}
+	// toggle show archived
+	case "v":
+		m.showArchived = !m.showArchived
+		if !m.showArchived {
+			m.clampPickerSelection()
+		}
 
 	case "d":
+		if ok := m.ensurePickerSelection(); !ok {
+			return m, nil
+		}
 		if len(m.boards) <= 1 {
 			m.setError("can't delete last board")
 			return m, nil
