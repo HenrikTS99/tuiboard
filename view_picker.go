@@ -29,41 +29,49 @@ func (m model) boardPickerView() string {
 		titleStyle.Render("Select board"),
 	}
 	for _, i := range m.visibleBoardIndexes() {
-		board := m.boards[i]
-		cursor := "  "
-		if m.pickerIndex == i {
-			cursor = "> "
-		}
-		active := " "
-		if i == m.boardIndex {
-			active = "*"
-		}
-		n := board.taskCount()
-		label := "tasks"
-		if n == 1 {
-			label = "task"
-		}
-		parts := []string{fmt.Sprintf("%d %s", n, label)}
-		if board.Archived {
-			parts = append(parts, "archived")
-		}
-		line := fmt.Sprintf("%s%s %s (%s)", cursor, active, board.Title, strings.Join(parts, ", "))
-		if board.Archived {
-			line = m.baseStyle.Foreground(inactiveTitle).Render(line)
-		}
-		if i == m.pickerIndex {
-			line = m.baseStyle.Bold(true).Foreground(activeTask).Render(line)
-		}
-		lines = append(lines, line)
+		lines = append(lines, m.boardPickerItemView(i))
 	}
-	if n := m.archivedBoardCount(); n > 0 && !m.showArchived {
-		label := "boards"
-		if n == 1 {
-			label = "board"
-		}
-		lines = append(lines, "")
-		lines = append(lines, helpStyle.Render(
-			fmt.Sprintf("%d archived %s hidden, v to show", n, label)))
+	if line := m.boardPickerHiddenView(); line != "" {
+		lines = append(lines, "", line)
 	}
 	return block.Render(strings.Join(lines, "\n"))
+}
+
+func (m model) boardPickerItemView(boardIndex int) string {
+	board := m.boards[boardIndex]
+	cursor := "  "
+	if m.pickerIndex == boardIndex {
+		cursor = "> "
+	}
+	active := " "
+	if boardIndex == m.boardIndex {
+		active = "*"
+	}
+
+	meta := taskCountLabel(board.taskCount())
+	if board.Archived {
+		meta += ", archived"
+	}
+	line := fmt.Sprintf("%s%s %s (%s)", cursor, active, board.Title, meta)
+	if board.Archived {
+		line = m.baseStyle.Foreground(inactiveTitle).Render(line)
+	}
+	// selected item
+	if boardIndex == m.pickerIndex {
+		line = m.baseStyle.Bold(true).Foreground(activeTask).Render(line)
+	}
+	return line
+}
+
+func (m model) boardPickerHiddenView() string {
+	n := m.archivedBoardCount()
+	if n == 0 || m.showArchived {
+		return ""
+	}
+	label := "boards"
+	if n == 1 {
+		label = "board"
+	}
+	return helpStyle.Render(
+		fmt.Sprintf("%d archived %s hidden, v to show", n, label))
 }

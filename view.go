@@ -1,19 +1,32 @@
 package main
 
 import (
+	"fmt"
+
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 )
 
 func (m model) View() tea.View {
+	main := m.boardView()
+	if m.inBoardPicker() {
+		main = m.boardPickerView()
+	}
 	content := m.baseStyle.Render(
 		lipgloss.JoinVertical(lipgloss.Left,
 			m.headerView(),
 			"",
-			m.boardView(),
+			main,
 			"",
 			m.footerView(),
 		),
 	)
 	return tea.NewView(content)
+}
+
+func taskCountLabel(n int) string {
+	if n == 1 {
+		return "1 task"
+	}
+	return fmt.Sprintf("%d tasks", n)
 }

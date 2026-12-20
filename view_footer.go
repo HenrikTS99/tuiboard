@@ -11,11 +11,7 @@ func (m model) footerView() string {
 	case modeEditTask:
 		content = m.formFooter("Edit task:", "Enter: save | Esc: cancel")
 	case modeMoveTask:
-		max := min(len(m.board().Columns), 9)
-		taskName := m.board().Columns[m.colIndex].Tasks[m.taskIndex].Title
-		content = promptFooter(
-			fmt.Sprintf("Move task '%s' to column 1-%d", taskName, max),
-			fmt.Sprintf("1-%d: move  Esc: cancel", max))
+		content = m.moveTaskFooter()
 	case modeConfirmDeleteTask:
 		title := m.board().Columns[m.colIndex].Tasks[m.taskIndex].Title
 		content = confirmFooter("Delete task? " + title)
@@ -26,16 +22,7 @@ func (m model) footerView() string {
 	case modeRenameColumn:
 		content = m.formFooter("Rename column:", "Enter: save | Esc: cancel")
 	case modeConfirmDeleteColumn:
-		col := m.board().Columns[m.colIndex]
-		n := len(col.Tasks)
-
-		prompt := fmt.Sprintf("Delete column %q?", col.Title)
-		if n == 1 {
-			prompt = fmt.Sprintf("Delete column %q and its 1 task?", col.Title)
-		} else if n > 1 {
-			prompt = fmt.Sprintf("Delete column %q and its %d tasks?", col.Title, n)
-		}
-		content = confirmFooter(prompt)
+		content = m.deleteColumnFooter()
 
 	// boards
 	case modeBoardPicker:
@@ -47,37 +34,67 @@ func (m model) footerView() string {
 	case modeRenameBoard:
 		content = m.formFooter("Rename board:", "Enter: save | Esc: cancel")
 	case modeConfirmDeleteBoard:
-		board := m.boards[m.pickerIndex]
-		col := len(board.Columns)
-		tasks := board.taskCount()
-
-		prompt := fmt.Sprintf("Delete board %q? (%d col)", board.Title, col)
-		if tasks == 1 {
-			prompt = fmt.Sprintf("Delete board %q and its 1 task? (%d col)", board.Title, col)
-		} else if tasks > 1 {
-			prompt = fmt.Sprintf("Delete board %q and its %d tasks? (%d col)", board.Title, tasks, col)
-		}
-		content = confirmFooter(prompt)
+		content = m.deleteBoardFooter()
 
 	default:
-		max := min(len(m.board().Columns), 9)
-		content = helpStyle.Render(fmt.Sprintf(
-			"tasks: a add  e edit  d delete  enter advance  H/J/K/L move  m+1-%d move to column\n"+
-				"columns: c new  r rename  x collapse  D delete  < > reorder\n"+
-				"targets: M set space target  P set backspace target  space send task  backspace send task\n"+
-				"h/j/k/l navigate  1-%d jump to column  b boards ctrl+c quit", max, max),
-		)
-	}
-	// possible error messages
-	if m.status != "" {
-		style := statusStyle
-		if m.statusError {
-			style = statusErrStyle
-		}
-		content += "\n" + style.Render(m.status)
+		content = m.defaultFooter()
 	}
 
+	content += m.viewStatusMessage()
+
 	return content
+}
+
+func (m model) defaultFooter() string {
+	limit := min(len(m.board().Columns), 9)
+	return helpStyle.Render(fmt.Sprintf(
+		"tasks: a add  e edit  d delete  enter advance  H/J/K/L move  m+1-%d move to column\n"+
+			"columns: c new  r rename  x collapse  D delete  < > reorder\n"+
+			"targets: M set space target  P set backspace target  space send task  backspace send task\n"+
+			"h/j/k/l navigate  1-%d jump to column  b boards ctrl+c quit", limit, limit),
+	)
+}
+
+func (m model) moveTaskFooter() string {
+	limit := min(len(m.board().Columns), 9)
+	taskName := m.board().Columns[m.colIndex].Tasks[m.taskIndex].Title
+	return promptFooter(
+		fmt.Sprintf("Move task '%s' to column 1-%d", taskName, limit),
+		fmt.Sprintf("1-%d: move  Esc: cancel", limit))
+}
+
+func (m model) deleteColumnFooter() string {
+	col := m.board().Columns[m.colIndex]
+	n := len(col.Tasks)
+
+	prompt := fmt.Sprintf("Delete column %q?", col.Title)
+	if n > 0 {
+		prompt = fmt.Sprintf("Delete column %q and its %s?", col.Title, taskCountLabel(n))
+	}
+	return confirmFooter(prompt)
+}
+
+func (m model) deleteBoardFooter() string {
+	board := m.boards[m.pickerIndex]
+	col := len(board.Columns)
+	n := board.taskCount()
+
+	prompt := fmt.Sprintf("Delete board %q? (%d col)", board.Title, col)
+	if n > 0 {
+		prompt = fmt.Sprintf("Delete board %q and its %s? (%d col)", board.Title, taskCountLabel(n), col)
+	}
+	return confirmFooter(prompt)
+}
+
+func (m model) viewStatusMessage() string {
+	if m.status == "" {
+		return ""
+	}
+	style := statusStyle
+	if m.statusError {
+		style = statusErrStyle
+	}
+	return "\n" + style.Render(m.status)
 }
 
 func promptFooter(label, help string) string {

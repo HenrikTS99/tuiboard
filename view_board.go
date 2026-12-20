@@ -7,9 +7,6 @@ import (
 )
 
 func (m model) boardView() string {
-	if m.inBoardPicker() {
-		return m.boardPickerView()
-	}
 	columns := make([]string, 0, len(m.board().Columns))
 	for i := range m.board().Columns {
 		columns = append(columns, m.columnView(i))
@@ -17,26 +14,9 @@ func (m model) boardView() string {
 	return lipgloss.JoinHorizontal(lipgloss.Top, columns...)
 }
 
-func verticalTitle(title string, max int) string {
-	// rune holds the numeric unicode value for a character
-	// iterating over a string gives runes, not bytes (string is stored as bytes)
-	runes := []rune(title)
-	if len(runes) > max {
-		if max < 1 {
-			return ""
-		}
-		runes = append(append([]rune{}, runes[:max-1]...), '…')
-	}
-	// turn slice of runes into slice of string
-	lines := make([]string, len(runes))
-	for i, r := range runes {
-		lines[i] = string(r)
-	}
-	return strings.Join(lines, "\n")
-}
-
 func (m model) columnView(i int) string {
 	col := m.board().Columns[i]
+	selected := i == m.colIndex
 
 	const (
 		columnWidth  = 30
@@ -51,6 +31,14 @@ func (m model) columnView(i int) string {
 		Width(columnWidth).
 		Height(columnHeight)
 
+	if selected {
+		block = block.BorderForeground(activeAccent)
+	}
+
+	if col.Collapsed {
+		return m.collapsedColumnView(col.Title, selected, block, columnHeight)
+	}
+
 	titleStyle := m.baseStyle.
 		Foreground(inactiveTitle).
 		Bold(true).
@@ -58,39 +46,53 @@ func (m model) columnView(i int) string {
 		Align(lipgloss.Center).
 		Border(lipgloss.NormalBorder(), false, false, true, false).
 		BorderForeground(inactiveBorder)
-
-	if i == m.colIndex {
-		block = block.BorderForeground(activeAccent)
+	if selected {
 		titleStyle = titleStyle.
 			Foreground(activeAccent)
-	}
-
-	// collapse column
-	if col.Collapsed {
-		labelStyle := m.baseStyle.Foreground(inactiveTitle)
-		if i == m.colIndex {
-			labelStyle = m.baseStyle.Bold(true).Foreground(activeAccent)
-		}
-
-		return block.Width(5).Render(
-			labelStyle.Render(verticalTitle(col.Title, columnHeight-2)),
-		)
 	}
 
 	lines := []string{
 		titleStyle.Render(col.Title),
 	}
-
 	for taskIndex, task := range col.Tasks {
-		line := task.Title
-		if i == m.colIndex && taskIndex == m.taskIndex {
-			line = m.baseStyle.
-				Bold(true).
-				Foreground(activeTask).
-				Render("> " + line)
-		}
-		lines = append(lines, line)
+		lines = append(lines, m.taskLineView(task.Title, selected && taskIndex == m.taskIndex))
 	}
 
 	return block.Render(strings.Join(lines, "\n"))
+}
+
+func (m model) collapsedColumnView(title string, selected bool, block lipgloss.Style, height int) string {
+	collapsedStyle := m.baseStyle.Foreground(inactiveTitle)
+	if selected {
+		collapsedStyle = m.baseStyle.Bold(true).Foreground(activeAccent)
+	}
+
+	return block.Width(5).Render(
+		collapsedStyle.Render(verticalTitle(title, height-2)),
+	)
+}
+
+func verticalTitle(title string, limit int) string {
+	// rune holds the numeric unicode value for a character
+	// iterating over a string gives runes, not bytes (string is stored as bytes)
+	runes := []rune(title)
+	if len(runes) > limit {
+		if limit < 1 {
+			return ""
+		}
+		runes = append(append([]rune{}, runes[:limit-1]...), '…')
+	}
+	// turn slice of runes into slice of string
+	lines := make([]string, len(runes))
+	for i, r := range runes {
+		lines[i] = string(r)
+	}
+	return strings.Join(lines, "\n")
+}
+
+func (m model) taskLineView(title string, selected bool) string {
+	if !selected {
+		return title
+	}
+	return m.baseStyle.Bold(true).Foreground(activeTask).Render("> " + title)
 }
