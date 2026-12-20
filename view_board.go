@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -36,7 +37,7 @@ func (m model) columnView(i int) string {
 	}
 
 	if col.Collapsed {
-		return m.collapsedColumnView(col.Title, selected, block, columnHeight)
+		return m.collapsedColumnView(col.Title, len(col.Tasks), selected, block, columnHeight)
 	}
 
 	titleStyle := m.baseStyle.
@@ -51,8 +52,12 @@ func (m model) columnView(i int) string {
 			Foreground(activeAccent)
 	}
 
+	title := col.Title
+	if n := len(col.Tasks); n > 0 {
+		title = fmt.Sprintf("%s (%d)", title, n)
+	}
 	lines := []string{
-		titleStyle.Render(col.Title),
+		titleStyle.Render(title),
 	}
 	for taskIndex, task := range col.Tasks {
 		lines = append(lines, m.taskLineView(task.Title, selected && taskIndex == m.taskIndex))
@@ -61,15 +66,20 @@ func (m model) columnView(i int) string {
 	return block.Render(strings.Join(lines, "\n"))
 }
 
-func (m model) collapsedColumnView(title string, selected bool, block lipgloss.Style, height int) string {
+func (m model) collapsedColumnView(title string, taskCount int, selected bool, block lipgloss.Style, height int) string {
 	collapsedStyle := m.baseStyle.Foreground(inactiveTitle)
 	if selected {
 		collapsedStyle = m.baseStyle.Bold(true).Foreground(activeAccent)
 	}
-
-	return block.Width(5).Render(
-		collapsedStyle.Render(verticalTitle(title, height-2)),
+	count := fmt.Sprintf("%d", taskCount)
+	content := lipgloss.JoinVertical(
+		lipgloss.Top,
+		collapsedStyle.Height(height-3).Render(verticalTitle(title, height-4)),
+		collapsedStyle.Height(1).Render(count),
 	)
+	width := 4 + len(count)
+
+	return block.Width(width).Render(content)
 }
 
 func verticalTitle(title string, limit int) string {
