@@ -39,6 +39,17 @@ func defaultStore() Store {
 	}
 }
 
+func saveStore(path string, s Store) error {
+	data, err := json.MarshalIndent(s, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, data, 0o644)
+}
+
 func loadStore(path string) (Store, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -81,17 +92,6 @@ func normalizeStore(s Store) Store {
 	// active board must always be first recent board
 	s.Recent = touchRecent(s.Recent, s.Boards[s.Current].ID)
 	return s
-}
-
-func saveStore(path string, s Store) error {
-	data, err := json.MarshalIndent(s, "", "  ")
-	if err != nil {
-		return err
-	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return err
-	}
-	return os.WriteFile(path, data, 0o644)
 }
 
 func touchRecent(recent []string, id string) []string {

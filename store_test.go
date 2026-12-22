@@ -1,6 +1,8 @@
 package main
 
 import (
+	"path/filepath"
+	"reflect"
 	"slices"
 	"testing"
 )
@@ -148,7 +150,7 @@ func TestNormalizeStore(t *testing.T) {
 			t.Fatalf("got board length %d, want %d", len(got.Boards), 1)
 		}
 		if got.Current != 0 {
-			t.Fatalf("got current board  index %d, want %d", got.Current, 0)
+			t.Fatalf("got current board index %d, want %d", got.Current, 0)
 		}
 		if len(got.Recent) != 1 {
 			t.Fatalf("got recent board length %d, want %d", len(got.Recent), 1)
@@ -179,7 +181,7 @@ func TestNormalizeStore(t *testing.T) {
 			},
 		})
 		if got.Current != 0 {
-			t.Fatalf("got current board  index %d, want %d", got.Current, 0)
+			t.Fatalf("got current board index %d, want %d", got.Current, 0)
 		}
 	})
 
@@ -276,5 +278,48 @@ func TestNormalizeStore(t *testing.T) {
 				t.Fatalf("got %v, want %v", got.Recent, test.wantRecent)
 			}
 		})
+	}
+}
+
+func TestSaveStoreRoundTrip(t *testing.T) {
+	store := Store{
+		Current: 0,
+		Recent:  []string{"id1"},
+		Boards:  []Board{{ID: "id1", Title: "B1"}},
+	}
+	dir := t.TempDir()
+	filePath := filepath.Join(dir, "nested", "boards.json")
+	if err := saveStore(filePath, store); err != nil {
+		t.Fatalf("saveStore: %v", err)
+	}
+
+	got, err := loadStore(filePath)
+	if err != nil {
+		t.Fatalf("loadStore: %v", err)
+	}
+
+	if !reflect.DeepEqual(store, got) {
+		t.Fatalf("got %#v, want %#v", got, store)
+	}
+}
+
+func TestLoadStoreMissingFile(t *testing.T) {
+	dir := t.TempDir()
+	filePath := filepath.Join(dir, "missing.json")
+	got, err := loadStore(filePath)
+	if err != nil {
+		t.Fatalf("loadStore: %v", err)
+	}
+	if len(got.Boards) != 1 {
+		t.Fatalf("loadStore: Expected %d Boards, got %d", 1, len(got.Boards))
+	}
+	if got.Current != 0 {
+		t.Fatalf("loadStore: Expected Current to be %d, got %d", 0, got.Current)
+	}
+	if len(got.Recent) != 1 {
+		t.Fatalf("recent len: got %d, want %d", len(got.Recent), 1)
+	}
+	if got.Recent[0] != got.Boards[0].ID {
+		t.Fatalf("loadStore: Expected Recent to be id %s, got %s", got.Boards[0].ID, got.Recent[0])
 	}
 }
