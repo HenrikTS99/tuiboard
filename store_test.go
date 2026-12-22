@@ -140,3 +140,141 @@ func TestRemoveRecent(t *testing.T) {
 		}
 	})
 }
+
+func TestNormalizeStore(t *testing.T) {
+	t.Run("Empty store returns default store", func(t *testing.T) {
+		got := normalizeStore(Store{})
+		if len(got.Boards) != 1 {
+			t.Fatalf("got board length %d, want %d", len(got.Boards), 1)
+		}
+		if got.Current != 0 {
+			t.Fatalf("got current board  index %d, want %d", got.Current, 0)
+		}
+		if len(got.Recent) != 1 {
+			t.Fatalf("got recent board length %d, want %d", len(got.Recent), 1)
+		}
+		if got.Recent[0] != got.Boards[0].ID {
+			t.Fatalf("got recent board id %s, want %s", got.Recent[0], got.Boards[0].ID)
+		}
+	})
+
+	t.Run("Invalid negative Current clamps to 0", func(t *testing.T) {
+		got := normalizeStore(Store{
+			Current: -1,
+			Recent:  []string{"board1ID"},
+			Boards:  []Board{{ID: "board1ID", Title: "Board1"}},
+		})
+		if got.Current != 0 {
+			t.Fatalf("got current board index %d, want %d", got.Current, 0)
+		}
+	})
+
+	t.Run("Current index out of bounds clamp to 0", func(t *testing.T) {
+		got := normalizeStore(Store{
+			Current: 5,
+			Recent:  []string{"board1ID"},
+			Boards: []Board{
+				{ID: "board1ID", Title: "Board1"},
+				{ID: "board2ID", Title: "Board2"},
+			},
+		})
+		if got.Current != 0 {
+			t.Fatalf("got current board  index %d, want %d", got.Current, 0)
+		}
+	})
+
+	// test Recent store normalizing
+	tests := []struct {
+		name       string
+		store      Store
+		wantRecent []string
+	}{
+		{
+			name: "Remove duplicates from recent",
+			store: Store{
+				Current: 0,
+				Recent:  []string{"id1", "id2", "id1", "id1"},
+				Boards: []Board{
+					{ID: "id1", Title: "B1"},
+					{ID: "id2", Title: "B2"},
+				},
+			},
+			wantRecent: []string{"id1", "id2"},
+		},
+		{
+			name: "Update active board to be first recent board",
+			store: Store{
+				Current: 3,
+				Recent:  []string{"id1", "id2", "id3", "id4"},
+				Boards: []Board{
+					{ID: "id1", Title: "B1"},
+					{ID: "id2", Title: "B2"},
+					{ID: "id3", Title: "B3"},
+					{ID: "id4", Title: "B4"},
+				},
+			},
+			wantRecent: []string{"id4", "id1", "id2", "id3"},
+		},
+		{
+			name: "Recent slice is capped at 5",
+			store: Store{
+				Current: 0,
+				Recent:  []string{"id1", "id2", "id3", "id4", "id5", "id6"},
+				Boards: []Board{
+					{ID: "id1", Title: "B1"},
+					{ID: "id2", Title: "B2"},
+					{ID: "id3", Title: "B3"},
+					{ID: "id4", Title: "B4"},
+					{ID: "id5", Title: "B5"},
+					{ID: "id6", Title: "B6"},
+				},
+			},
+			wantRecent: []string{"id1", "id2", "id3", "id4", "id5"},
+		},
+		{
+			name: "Remove invalid IDs from recent",
+			store: Store{
+				Current: 0,
+				Recent:  []string{"id1", "id2", "id3", "id4"},
+				Boards: []Board{
+					{ID: "id1", Title: "B1"},
+					{ID: "id2", Title: "B2"},
+				},
+			},
+			wantRecent: []string{"id1", "id2"},
+		},
+		{
+			name: "Remove empty IDs from recent",
+			store: Store{
+				Current: 0,
+				Recent:  []string{"id1", "", "", "", "id2"},
+				Boards: []Board{
+					{ID: "id1", Title: "B1"},
+					{ID: "id2", Title: "B2"},
+				},
+			},
+			wantRecent: []string{"id1", "id2"},
+		},
+		{
+			name: "Active board missing from recent",
+			store: Store{
+				Current: 1,
+				Recent:  []string{"id1"},
+				Boards: []Board{
+					{ID: "id1", Title: "B1"},
+					{ID: "id2", Title: "B2"},
+				},
+			},
+			wantRecent: []string{"id2", "id1"},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got := normalizeStore(test.store)
+			if !slices.Equal(got.Recent, test.wantRecent) {
+				t.Fatalf("got %v, want %v", got.Recent, test.wantRecent)
+			}
+		})
+	}
+}
