@@ -98,6 +98,9 @@ func touchRecent(recent []string, id string) []string {
 	if id == "" {
 		return recent
 	}
+
+	recent = slices.Clone(recent)
+
 	// first remove id if in recent
 	if i := slices.Index(recent, id); i != -1 {
 		recent = slices.Delete(recent, i, i+1)
@@ -112,6 +115,7 @@ func touchRecent(recent []string, id string) []string {
 }
 
 func removeRecent(recent []string, id string) []string {
+	recent = slices.Clone(recent)
 	return slices.DeleteFunc(recent, func(v string) bool {
 		return v == id // remove elements where true
 	})
