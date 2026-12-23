@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 
 	tea "charm.land/bubbletea/v2"
 )
@@ -146,6 +147,14 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "x":
 		m.board().Columns[m.colIndex].Collapsed = !m.board().Columns[m.colIndex].Collapsed
 		m.persist()
+	// enter color picker
+	case "C":
+		if len(m.board().Columns) == 0 {
+			return m, nil
+		}
+		m.colorIndex = max(slices.Index(columnColors, m.board().Columns[m.colIndex].Color), 0)
+		m.mode = modeColorColumn
+		return m, nil
 	// set column as the space target
 	case "M":
 		if ok := m.board().setRole(m.colIndex, roleMark); ok {

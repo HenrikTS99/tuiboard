@@ -16,6 +16,7 @@ const (
 	modeConfirmDeleteTask
 	modeAddColumn
 	modeRenameColumn
+	modeColorColumn
 	modeConfirmDeleteColumn
 	modeBoardPicker
 	modeAddBoard
@@ -38,6 +39,7 @@ type model struct {
 	boardIndex   int
 	showArchived bool
 	pickerIndex  int // index for boardPicker
+	colorIndex   int
 	colIndex     int
 	taskIndex    int
 	mode         mode

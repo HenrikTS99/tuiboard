@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"image/color"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -18,6 +19,11 @@ func (m model) boardView() string {
 func (m model) columnView(i int) string {
 	col := m.board().Columns[i]
 	selected := i == m.colIndex
+	code := col.Color
+	if m.mode == modeColorColumn {
+		code = columnColors[m.colorIndex]
+	}
+	colColor := lipgloss.Color(code)
 
 	const (
 		columnWidth  = 30
@@ -27,29 +33,30 @@ func (m model) columnView(i int) string {
 
 	block := m.baseStyle.
 		Border(lipgloss.RoundedBorder()).
-		BorderForeground(inactiveBorder).
+		BorderForeground(colColor).
 		Padding(0, 1).
 		Width(columnWidth).
 		Height(columnHeight)
 
-	if selected {
+	if selected && m.mode != modeColorColumn {
 		block = block.BorderForeground(activeAccent)
 	}
 
 	if col.Collapsed {
-		return m.collapsedColumnView(col.Title, len(col.Tasks), selected, block, columnHeight)
+		return m.collapsedColumnView(col.Title, len(col.Tasks), selected, block, columnHeight, colColor)
 	}
 
 	titleStyle := m.baseStyle.
-		Foreground(inactiveTitle).
+		Foreground(colColor).
 		Bold(true).
 		Width(columnInnerWidth).
 		Align(lipgloss.Center).
 		Border(lipgloss.NormalBorder(), false, false, true, false).
 		BorderForeground(inactiveBorder)
-	if selected {
+	if selected && m.mode != modeColorColumn {
 		titleStyle = titleStyle.
-			Foreground(activeAccent)
+			Foreground(activeAccent).Bold(true).
+			BorderForeground(activeAccent)
 	}
 
 	title := col.Title
@@ -66,9 +73,9 @@ func (m model) columnView(i int) string {
 	return block.Render(strings.Join(lines, "\n"))
 }
 
-func (m model) collapsedColumnView(title string, taskCount int, selected bool, block lipgloss.Style, height int) string {
-	collapsedStyle := m.baseStyle.Foreground(inactiveTitle)
-	if selected {
+func (m model) collapsedColumnView(title string, taskCount int, selected bool, block lipgloss.Style, height int, colColor color.Color) string {
+	collapsedStyle := m.baseStyle.Foreground(colColor)
+	if selected && m.mode != modeColorColumn {
 		collapsedStyle = m.baseStyle.Bold(true).Foreground(activeAccent)
 	}
 	count := fmt.Sprintf("%d", taskCount)

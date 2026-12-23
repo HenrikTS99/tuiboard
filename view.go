@@ -12,6 +12,10 @@ func (m model) View() tea.View {
 	if m.inBoardPicker() {
 		main = m.boardPickerView()
 	}
+	if m.mode == modeColorColumn {
+		main = m.colorPickerView()
+	}
+
 	content := m.baseStyle.Render(
 		lipgloss.JoinVertical(lipgloss.Left,
 			m.headerView(),

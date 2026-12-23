@@ -18,6 +18,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateConfirmDelete(msg)
 		case modeBoardPicker:
 			return m.updateBoardPicker(msg)
+		case modeColorColumn:
+			return m.updateColorPicker(msg)
 		}
 	}
 

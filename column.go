@@ -1,12 +1,15 @@
 package main
 
-import "slices"
+import (
+	"slices"
+)
 
 type Column struct {
 	Title     string
 	Tasks     []Task
 	Collapsed bool       `json:"collapsed,omitempty"`
 	Role      columnRole `json:"role,omitempty"` // "mark": move task here on space, "park": move task on backspace
+	Color     string
 }
 
 type columnRole string
@@ -17,15 +20,16 @@ const (
 	roleNone columnRole = ""
 )
 
-func createColumn(title string) Column {
-	return Column{Title: title}
+func createColumn(title, color string) Column {
+	return Column{Title: title, Color: color}
 }
 
 func (b *Board) addColumn(title string, colIndex int) int {
 	if colIndex < 0 || colIndex >= len(b.Columns) {
 		return -1
 	}
-	column := createColumn(title)
+	colorCode := b.getColorCode(colIndex)
+	column := createColumn(title, colorCode)
 	b.Columns = slices.Insert(b.Columns, colIndex+1, column)
 	return colIndex + 1
 }
@@ -36,6 +40,10 @@ func (b *Board) renameColumn(title string, colIndex int) bool {
 	}
 	b.Columns[colIndex].Title = title
 	return true
+}
+
+func (b *Board) colorColumn(colorIndex, colIndex int) {
+	b.Columns[colIndex].Color = columnColors[colorIndex]
 }
 
 func (b *Board) deleteColumn(colIndex int) bool {
