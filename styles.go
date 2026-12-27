@@ -16,6 +16,7 @@ var (
 	helpStyle      = lipgloss.NewStyle().Foreground(inactiveTitle)
 	statusStyle    = lipgloss.NewStyle().Foreground(lipgloss.Color("114")).Bold(true)
 	statusErrStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("196")).Bold(true)
+	categoryStyle  = lipgloss.NewStyle().Foreground(inactiveTitle).Width(9)
 )
 
 var columnColors = []string{

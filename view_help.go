@@ -23,21 +23,22 @@ func (m model) helpView() string {
 
 	switch m.mode {
 	case modeNormal:
+		categoryStr := func(label string) string { return categoryStyle.Render(label) }
 		return lipgloss.JoinVertical(lipgloss.Left,
-			"tasks: "+row(
+			categoryStr("tasks:")+row(
 				mergedHelp("a/e/d", "add/edit/delete", keys.AddTask, keys.EditTask, keys.DeleteTask),
 				mergedHelp("H/J/K/L", "move task", keys.MoveTaskUp, keys.MoveTaskDown, keys.MoveTaskLeft, keys.MoveTaskRight),
 				keys.AdvanceTask, keys.MoveTaskMode,
 			),
-			"columns: "+row(
+			categoryStr("columns:")+row(
 				mergedHelp("c/r/x/C/D", "new/rename/collapse/color/delete", keys.AddColumn, keys.Rename, keys.ToggleCollapse, keys.ColorColumn, keys.DeleteColumn),
 				mergedHelp("</>", "move column", keys.MoveColumnLeft, keys.MoveColumnRight),
 			),
-			"targets: "+row(
+			categoryStr("targets:")+row(
 				keys.SetSpaceTarget, keys.SetBackspaceTarget,
 				keys.SendToSpaceTarget, keys.SendToBackspaceTarget,
 			),
-			row(
+			categoryStr("nav:")+row(
 				mergedHelp("h/j/k/l", "move", keys.Up, keys.Down, keys.Left, keys.Right),
 				keys.JumpColumn, keys.BoardPicker, keys.Help, keys.Quit,
 			),
