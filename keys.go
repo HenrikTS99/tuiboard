@@ -3,7 +3,7 @@ package main
 import "charm.land/bubbles/v2/key"
 
 type KeyMap struct {
-	Quit, Up, Down, Left, Right,
+	Quit, ForceQuit, Up, Down, Left, Right,
 	MoveTaskUp, MoveTaskDown, MoveTaskLeft, MoveTaskRight, JumpColumn,
 	AdvanceTask, MoveTaskMode,
 	MoveColumnLeft, MoveColumnRight,
@@ -21,6 +21,10 @@ var keys = KeyMap{
 	Quit: key.NewBinding(
 		key.WithKeys("q", "ctrl+c"),
 		key.WithHelp("q/ctrl+c", "quit"),
+	),
+	ForceQuit: key.NewBinding(
+		key.WithKeys("ctrl+c"),
+		key.WithHelp("ctrl+c", "quit"),
 	),
 	Help: key.NewBinding(
 		key.WithKeys("?"),

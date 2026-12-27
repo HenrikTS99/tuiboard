@@ -1,6 +1,7 @@
 package main
 
 import (
+	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -10,6 +11,20 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.help.SetWidth(msg.Width)
 
 	case tea.KeyPressMsg:
+
+		if key.Matches(msg, keys.ForceQuit) {
+			return m, tea.Quit
+		}
+		// only when not in input mode
+		if !m.input.Focused() {
+			switch {
+			case key.Matches(msg, keys.Help):
+				m.help.ShowAll = !m.help.ShowAll
+				return m, nil
+			case key.Matches(msg, keys.Quit):
+				return m, tea.Quit
+			}
+		}
 		switch m.mode {
 		case modeNormal:
 			return m.updateNormal(msg)

@@ -12,8 +12,6 @@ func (m model) updateColorPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case key.Matches(msg, keys.Cancel):
 		m.mode = modeNormal
 		return m, nil
-	case key.Matches(msg, keys.Quit):
-		return m, tea.Quit
 
 	case key.Matches(msg, keys.Confirm):
 		// give color to column

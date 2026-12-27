@@ -22,11 +22,6 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 
-	case key.Matches(msg, keys.Help):
-		m.help.ShowAll = !m.help.ShowAll
-	// quit
-	case key.Matches(msg, keys.Quit):
-		return m, tea.Quit
 	// select task
 	case key.Matches(msg, keys.Up):
 		tasks := m.board().Columns[m.colIndex].Tasks
