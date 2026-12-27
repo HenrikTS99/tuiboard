@@ -3,12 +3,13 @@ package main
 import (
 	"strings"
 
+	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 )
 
 func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
-	switch msg.String() {
-	case "esc":
+	switch {
+	case key.Matches(msg, keys.Cancel):
 		m.input.Blur()
 		if m.inBoardPicker() {
 			m.mode = modeBoardPicker
@@ -16,10 +17,8 @@ func (m model) updateForm(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.mode = modeNormal
 		}
 		return m, nil
-	case "ctrl+c":
-		return m, tea.Quit
 
-	case "enter":
+	case key.Matches(msg, keys.Confirm):
 		title := strings.TrimSpace(m.input.Value())
 		if title == "" {
 			return m, nil

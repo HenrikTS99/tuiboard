@@ -11,9 +11,9 @@ func (m model) footerView() string {
 	switch m.mode {
 	// tasks
 	case modeAddTask:
-		content = m.formFooter("New task:", "Enter: save | Esc: cancel")
+		content = m.formFooter("New task:")
 	case modeEditTask:
-		content = m.formFooter("Edit task:", "Enter: save | Esc: cancel")
+		content = m.formFooter("Edit task:")
 	case modeMoveTask:
 		content = m.moveTaskFooter()
 	case modeConfirmDeleteTask:
@@ -22,9 +22,9 @@ func (m model) footerView() string {
 
 	// columns
 	case modeAddColumn:
-		content = m.formFooter("New column:", "Enter: save | Esc: cancel")
+		content = m.formFooter("New column:")
 	case modeRenameColumn:
-		content = m.formFooter("Rename column:", "Enter: save | Esc: cancel")
+		content = m.formFooter("Rename column:")
 	case modeConfirmDeleteColumn:
 		content = m.deleteColumnFooter()
 
@@ -34,9 +34,9 @@ func (m model) footerView() string {
 			"j/k: move  1-%d/enter: select  x: archive  v: archived  a: new  r: rename  d: delete  esc: close",
 			min(len(m.recentBoardIndexes()), recentLimit)))
 	case modeAddBoard:
-		content = m.formFooter("New board:", "Enter: save | Esc: cancel")
+		content = m.formFooter("New board:")
 	case modeRenameBoard:
-		content = m.formFooter("Rename board:", "Enter: save | Esc: cancel")
+		content = m.formFooter("Rename board:")
 	case modeConfirmDeleteBoard:
 		content = m.deleteBoardFooter()
 
@@ -105,10 +105,12 @@ func promptFooter(label, help string) string {
 		helpStyle.Render(help)
 }
 
-func (m model) formFooter(label, help string) string {
+func (m model) formFooter(label string) string {
 	return labelStyle.Render(label) + "\n" +
 		m.input.View() + "\n\n" +
-		helpStyle.Render(help)
+		m.help.ShortHelpView([]key.Binding{
+			keys.Confirm, keys.Cancel, keys.ForceQuit,
+		})
 }
 
 func (m model) confirmFooter(label string) string {
