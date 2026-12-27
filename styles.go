@@ -19,25 +19,19 @@ var (
 )
 
 var columnColors = []string{
-	"245", // inactive
-	// "65",  // eucalyptus
+	"245", // inactive grey (quiet / Not Now)
 	"179", // antique gold
-	"73",  // muted turquoise
-	"141", // soft lavender
-	"107", // muted leaf green
-	// "180", // warm sand
 	"68",  // dusty blue
-	"173", // dusty terracotta
-	// "150", // pale sage
-	// "139", // dusty mauve
-	"110", // soft blue
 	"78",  // moss green
-	"174", // muted rose
-	"74",  // soft steel blue
-	// "146", // muted lilac
-	"215", // soft peach
+	"101", // olive grey
+	"65",  // dark sage
+	"72",  // sea green
+	"66",  // dim teal
 	"109", // dusty cyan
-	// "152", // powder blue
-	"116", // pale turquoise
+	"103", // slate blue-grey
 	"60",  // muted periwinkle
+	"96",  // muted plum
+	"139", // dusty mauve
+	"174", // muted rose
+	"173", // dusty terracotta
 }
