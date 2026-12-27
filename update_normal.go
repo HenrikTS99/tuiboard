@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 
+	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -11,34 +12,35 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	m.clearStatus()
 	s := msg.String()
 
+	switch {
 	// numbers 1-9 jump to column
-	if len(s) == 1 && s[0] >= '1' && s[0] <= '9' {
+	case key.Matches(msg, keys.JumpColumn):
 		target := int(s[0] - '1')
 		if target < len(m.board().Columns) {
 			m.colIndex = target
 			m.taskIndex = 0
 		}
 		return m, nil
-	}
-	switch s {
-	case "ctrl+c":
-		return m, tea.Quit
 
+	case key.Matches(msg, keys.Help):
+		m.help.ShowAll = !m.help.ShowAll
+	// quit
+	case key.Matches(msg, keys.Quit):
+		return m, tea.Quit
 	// select task
-	case "up", "k":
+	case key.Matches(msg, keys.Up):
 		tasks := m.board().Columns[m.colIndex].Tasks
 		if len(tasks) == 0 {
 			return m, nil
 		}
 		m.taskIndex = (m.taskIndex - 1 + len(tasks)) % len(tasks)
-	case "down", "j":
+	case key.Matches(msg, keys.Down):
 		tasks := m.board().Columns[m.colIndex].Tasks
 		if len(tasks) == 0 {
 			return m, nil
 		}
 		m.taskIndex = (m.taskIndex + 1) % len(tasks)
-
-	case "left", "h":
+	case key.Matches(msg, keys.Left):
 		cols := len(m.board().Columns)
 		if cols == 0 {
 			return m, nil
@@ -46,41 +48,40 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.colIndex = (m.colIndex - 1 + cols) % cols
 		m.clampSelection()
 
-	case "right", "l":
+	case key.Matches(msg, keys.Right):
 		cols := len(m.board().Columns)
 		if cols == 0 {
 			return m, nil
 		}
 		m.colIndex = (m.colIndex + 1) % cols
 		m.clampSelection()
-
-	// move task
-	case "L", "shift+right":
+		// move task
+	case key.Matches(msg, keys.MoveTaskRight):
 		if colIndex, taskIndex, ok := m.board().moveTask(m.colIndex, m.taskIndex, moveRight); ok {
 			m.colIndex = colIndex
 			m.taskIndex = taskIndex
 			m.persist()
 		}
-	case "H", "shift+left":
+	case key.Matches(msg, keys.MoveTaskLeft):
 		if colIndex, taskIndex, ok := m.board().moveTask(m.colIndex, m.taskIndex, moveLeft); ok {
 			m.colIndex = colIndex
 			m.taskIndex = taskIndex
 			m.persist()
 		}
-	case "K", "shift+up":
+	case key.Matches(msg, keys.MoveTaskUp):
 		if colIndex, taskIndex, ok := m.board().moveTask(m.colIndex, m.taskIndex, moveUp); ok {
 			m.colIndex = colIndex
 			m.taskIndex = taskIndex
 			m.persist()
 		}
-	case "J", "shift+down":
+	case key.Matches(msg, keys.MoveTaskDown):
 		if colIndex, taskIndex, ok := m.board().moveTask(m.colIndex, m.taskIndex, moveDown); ok {
 			m.colIndex = colIndex
 			m.taskIndex = taskIndex
 			m.persist()
 		}
 	// advance task one step to the right (not wrapping)
-	case "enter":
+	case key.Matches(msg, keys.AdvanceTask):
 		if m.colIndex+1 >= len(m.board().Columns) {
 			return m, nil
 		}
@@ -90,29 +91,29 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.persist()
 		}
 	// enter Move task mode, so tasks can be moved by m+column number
-	case "m":
+	case key.Matches(msg, keys.MoveTaskMode):
 		if m.board().validTaskIndex(m.colIndex, m.taskIndex) {
 			m.mode = modeMoveTask
 		}
 
 	// move column
-	case "<":
+	case key.Matches(msg, keys.MoveColumnLeft):
 		if colIndex, ok := m.board().moveColumn(m.colIndex, moveLeft); ok {
 			m.colIndex = colIndex
 			m.persist()
 		}
-	case ">":
+	case key.Matches(msg, keys.MoveColumnRight):
 		if colIndex, ok := m.board().moveColumn(m.colIndex, moveRight); ok {
 			m.colIndex = colIndex
 			m.persist()
 		}
 
 	// add task
-	case "a":
+	case key.Matches(msg, keys.AddTask):
 		return m, m.openInput(modeAddTask, "", "Task title")
 
 	// edit task
-	case "e":
+	case key.Matches(msg, keys.EditTask):
 		tasks := m.board().Columns[m.colIndex].Tasks
 		if len(tasks) == 0 || m.taskIndex >= len(tasks) {
 			return m, nil
@@ -123,7 +124,7 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			"Task title")
 
 	// delete task (ask for confirmation)
-	case "d":
+	case key.Matches(msg, keys.DeleteTask):
 		tasks := m.board().Columns[m.colIndex].Tasks
 		if len(tasks) == 0 || m.taskIndex >= len(tasks) {
 			return m, nil
@@ -132,10 +133,10 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	// add column
-	case "c":
+	case key.Matches(msg, keys.AddColumn):
 		return m, m.openInput(modeAddColumn, "", "Column title")
 	// rename column
-	case "r":
+	case key.Matches(msg, keys.RenameColumn):
 		if len(m.board().Columns) == 0 {
 			return m, nil
 		}
@@ -144,11 +145,11 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.board().Columns[m.colIndex].Title,
 			"Column title")
 	// toggle collapse column
-	case "x":
+	case key.Matches(msg, keys.ToggleCollapse):
 		m.board().Columns[m.colIndex].Collapsed = !m.board().Columns[m.colIndex].Collapsed
 		m.persist()
 	// enter color picker
-	case "C":
+	case key.Matches(msg, keys.ColorColumn):
 		if len(m.board().Columns) == 0 {
 			return m, nil
 		}
@@ -156,7 +157,7 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.mode = modeColorColumn
 		return m, nil
 	// set column as the space target
-	case "M":
+	case key.Matches(msg, keys.SetSpaceTarget):
 		if ok := m.board().setRole(m.colIndex, roleMark); ok {
 			m.persist()
 			if m.status == "" { // dont overwrite errormsg in m.persist()
@@ -165,7 +166,7 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 	// set column as backspace target
-	case "P":
+	case key.Matches(msg, keys.SetBackspaceTarget):
 		if ok := m.board().setRole(m.colIndex, rolePark); ok {
 			m.persist()
 			if m.status == "" {
@@ -175,16 +176,16 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	// send task to space target
-	case "space":
+	case key.Matches(msg, keys.SendToSpaceTarget):
 		m.sendTaskToColumnRole(roleMark)
 		return m, nil
 	// send task to backspace target
-	case "backspace":
+	case key.Matches(msg, keys.SendToBackspaceTarget):
 		m.sendTaskToColumnRole(rolePark)
 		return m, nil
 
 	// delete column
-	case "D":
+	case key.Matches(msg, keys.DeleteColumn):
 		if len(m.board().Columns) <= 1 {
 			m.setError("can't delete last column")
 			return m, nil
@@ -193,7 +194,7 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	// board picker
-	case "b":
+	case key.Matches(msg, keys.BoardPicker):
 		m.mode = modeBoardPicker
 		m.pickerIndex = m.boardIndex
 		m.clampPickerSelection() // incase selected board is archived and only showing unarchived

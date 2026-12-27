@@ -1,6 +1,7 @@
 package main
 
 import (
+	"charm.land/bubbles/v2/help"
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -34,6 +35,7 @@ const (
 )
 
 type model struct {
+	help         help.Model
 	recent       []string
 	boards       []Board
 	boardIndex   int
@@ -67,6 +69,7 @@ func initialModel() (model, error) {
 	}
 
 	m := model{
+		help:        help.New(),
 		recent:      store.Recent,
 		boards:      store.Boards,
 		boardIndex:  store.Current,
