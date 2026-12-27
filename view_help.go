@@ -7,44 +7,6 @@ import (
 	"charm.land/lipgloss/v2"
 )
 
-func (k KeyMap) ShortHelp() []key.Binding {
-	return []key.Binding{k.Help, k.Quit}
-}
-
-//
-// func (k KeyMap) FullHelp() [][]key.Binding {
-// 	return [][]key.Binding{
-// 		{k.Up, k.Down, k.Left, k.Right, k.JumpColumn}, // first column
-// 		{k.MoveTaskUp, k.MoveTaskDown, k.MoveTaskLeft, k.MoveColumnRight, k.AdvanceTask, k.MoveTaskMode},
-// 		{k.AddTask, k.EditTask, k.DeleteTask},
-// 		{k.AddColumn, k.RenameColumn, k.ToggleCollapse, k.ColorColumn, k.DeleteTask, k.MoveTaskLeft, k.MoveColumnRight},
-// 		{k.SetSpaceTarget, k.SetBackspaceTarget, k.SendToSpaceTarget, k.SendToBackspaceTarget},
-// 		{k.BoardPicker, k.Help, k.Quit},
-// 	}
-// }
-
-func (k KeyMap) FullHelp() [][]key.Binding {
-	return [][]key.Binding{
-		{
-			k.AddTask, k.EditTask, k.DeleteTask,
-			k.AdvanceTask, k.MoveTaskMode,
-			k.MoveTaskUp, k.MoveTaskDown, k.MoveTaskLeft, k.MoveTaskRight,
-		},
-		{
-			k.AddColumn, k.Rename, k.ToggleCollapse, k.ColorColumn, k.DeleteColumn,
-			k.MoveColumnLeft, k.MoveColumnRight,
-		},
-		{
-			k.SetSpaceTarget, k.SetBackspaceTarget,
-			k.SendToSpaceTarget, k.SendToBackspaceTarget,
-		},
-		{
-			k.Up, k.Down, k.Left, k.Right,
-			k.JumpColumn, k.BoardPicker, k.Help, k.Quit,
-		},
-	}
-}
-
 func mergedHelp(label, desc string, bs ...key.Binding) key.Binding {
 	all := make([]string, 0, len(bs))
 	for _, b := range bs {
@@ -54,11 +16,11 @@ func mergedHelp(label, desc string, bs ...key.Binding) key.Binding {
 }
 
 func (m model) helpView() string {
+	row := func(bs ...key.Binding) string { return m.help.ShortHelpView(bs) }
 	if !m.help.ShowAll {
-		return m.help.View(keys)
+		return row(keys.Help, keys.Quit)
 	}
 
-	row := func(bs ...key.Binding) string { return m.help.ShortHelpView(bs) }
 	switch m.mode {
 	case modeNormal:
 		return lipgloss.JoinVertical(lipgloss.Left,
