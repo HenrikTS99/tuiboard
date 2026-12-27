@@ -67,7 +67,38 @@ func (m model) helpView() string {
 			),
 			row(keys.Help, keys.Quit),
 		)
-
 	}
 	return ""
+}
+
+// help message builders
+func promptFooter(label, help string) string {
+	return labelStyle.Render(label) + "\n\n" + help
+}
+
+func (m model) formFooter(label string) string {
+	return labelStyle.Render(label) + "\n" +
+		m.input.View() + "\n\n" +
+		m.help.ShortHelpView([]key.Binding{
+			keys.Confirm, keys.Cancel, keys.ForceQuit,
+		})
+}
+
+func (m model) confirmFooter(label string) string {
+	return promptFooter(label, m.help.ShortHelpView([]key.Binding{
+		keys.ConfirmDelete, keys.CancelDelete, keys.Quit,
+	}))
+}
+
+func (m model) moveTaskFooter() string {
+	limit := min(len(m.board().Columns), 9)
+	taskName := m.board().Columns[m.colIndex].Tasks[m.taskIndex].Title
+	return promptFooter(
+		fmt.Sprintf("Move task '%s' to column 1-%d", taskName, limit),
+		m.help.ShortHelpView([]key.Binding{
+			mergedHelp(fmt.Sprintf("1-%d", limit), "move", keys.JumpColumn),
+			keys.Cancel,
+			keys.Quit,
+		}),
+	)
 }

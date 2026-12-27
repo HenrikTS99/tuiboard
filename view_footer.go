@@ -2,63 +2,37 @@ package main
 
 import (
 	"fmt"
-
-	"charm.land/bubbles/v2/key"
 )
 
+var formLabels = map[mode]string{
+	modeAddTask:      "New task:",
+	modeEditTask:     "Edit task:",
+	modeAddColumn:    "New column:",
+	modeRenameColumn: "Rename column:",
+	modeAddBoard:     "New board:",
+	modeRenameBoard:  "Rename board:",
+}
+
 func (m model) footerView() string {
+	// If in form mode
+	if label, ok := formLabels[m.mode]; ok {
+		return m.formFooter(label) + m.viewStatusMessage()
+	}
 	var content string
 	switch m.mode {
-	// tasks
-	case modeAddTask:
-		content = m.formFooter("New task:")
-	case modeEditTask:
-		content = m.formFooter("Edit task:")
 	case modeMoveTask:
 		content = m.moveTaskFooter()
 	case modeConfirmDeleteTask:
 		title := m.board().Columns[m.colIndex].Tasks[m.taskIndex].Title
 		content = m.confirmFooter("Delete task? " + title)
-
-	// columns
-	case modeAddColumn:
-		content = m.formFooter("New column:")
-	case modeRenameColumn:
-		content = m.formFooter("Rename column:")
 	case modeConfirmDeleteColumn:
 		content = m.deleteColumnFooter()
-
-	case modeAddBoard:
-		content = m.formFooter("New board:")
-	case modeRenameBoard:
-		content = m.formFooter("Rename board:")
 	case modeConfirmDeleteBoard:
 		content = m.deleteBoardFooter()
-
 	default:
-		content = m.defaultFooter()
+		content = m.helpView()
 	}
-
-	content += m.viewStatusMessage()
-
-	return content
-}
-
-func (m model) defaultFooter() string {
-	return m.helpView()
-}
-
-func (m model) moveTaskFooter() string {
-	limit := min(len(m.board().Columns), 9)
-	taskName := m.board().Columns[m.colIndex].Tasks[m.taskIndex].Title
-	return promptFooter(
-		fmt.Sprintf("Move task '%s' to column 1-%d", taskName, limit),
-		m.help.ShortHelpView([]key.Binding{
-			mergedHelp(fmt.Sprintf("1-%d", limit), "move", keys.JumpColumn),
-			keys.Cancel,
-			keys.Quit,
-		}),
-	)
+	return content + m.viewStatusMessage()
 }
 
 func (m model) deleteColumnFooter() string {
@@ -93,23 +67,4 @@ func (m model) viewStatusMessage() string {
 		style = statusErrStyle
 	}
 	return "\n" + style.Render(m.status)
-}
-
-func promptFooter(label, help string) string {
-	return labelStyle.Render(label) + "\n\n" +
-		helpStyle.Render(help)
-}
-
-func (m model) formFooter(label string) string {
-	return labelStyle.Render(label) + "\n" +
-		m.input.View() + "\n\n" +
-		m.help.ShortHelpView([]key.Binding{
-			keys.Confirm, keys.Cancel, keys.ForceQuit,
-		})
-}
-
-func (m model) confirmFooter(label string) string {
-	return promptFooter(label, m.help.ShortHelpView([]key.Binding{
-		keys.ConfirmDelete, keys.CancelDelete, keys.Quit,
-	}))
 }
