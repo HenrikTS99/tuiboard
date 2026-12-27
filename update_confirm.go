@@ -1,20 +1,21 @@
 package main
 
-import tea "charm.land/bubbletea/v2"
+import (
+	"charm.land/bubbles/v2/key"
+	tea "charm.land/bubbletea/v2"
+)
 
 func (m model) updateConfirmDelete(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
-	switch msg.String() {
-	case "esc", "n":
+	switch {
+	case key.Matches(msg, keys.CancelDelete):
 		if m.inBoardPicker() {
 			m.mode = modeBoardPicker
 		} else {
 			m.mode = modeNormal
 		}
 		return m, nil
-	case "ctrl+c":
-		return m, tea.Quit
 
-	case "enter", "y":
+	case key.Matches(msg, keys.ConfirmDelete):
 		switch m.mode {
 
 		case modeConfirmDeleteTask:

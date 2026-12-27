@@ -13,7 +13,8 @@ type KeyMap struct {
 	SendToSpaceTarget, SendToBackspaceTarget,
 	BoardPicker,
 	Help,
-	Cancel, Confirm key.Binding
+	Cancel, Confirm,
+	CancelDelete, ConfirmDelete key.Binding
 }
 
 var keys = KeyMap{
@@ -156,5 +157,13 @@ var keys = KeyMap{
 	Cancel: key.NewBinding(
 		key.WithKeys("esc"),
 		key.WithHelp("esc", "cancel"),
+	),
+	ConfirmDelete: key.NewBinding(
+		key.WithKeys("enter", "y", "Y"),
+		key.WithHelp("y/enter", "delete"),
+	),
+	CancelDelete: key.NewBinding(
+		key.WithKeys("esc", "n", "N"),
+		key.WithHelp("n/esc", "cancel"),
 	),
 }

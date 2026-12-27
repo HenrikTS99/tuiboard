@@ -18,7 +18,7 @@ func (m model) footerView() string {
 		content = m.moveTaskFooter()
 	case modeConfirmDeleteTask:
 		title := m.board().Columns[m.colIndex].Tasks[m.taskIndex].Title
-		content = confirmFooter("Delete task? " + title)
+		content = m.confirmFooter("Delete task? " + title)
 
 	// columns
 	case modeAddColumn:
@@ -74,7 +74,7 @@ func (m model) deleteColumnFooter() string {
 	if n > 0 {
 		prompt = fmt.Sprintf("Delete column %q and its %s?", col.Title, taskCountLabel(n))
 	}
-	return confirmFooter(prompt)
+	return m.confirmFooter(prompt)
 }
 
 func (m model) deleteBoardFooter() string {
@@ -86,7 +86,7 @@ func (m model) deleteBoardFooter() string {
 	if n > 0 {
 		prompt = fmt.Sprintf("Delete board %q and its %s? (%d col)", board.Title, taskCountLabel(n), col)
 	}
-	return confirmFooter(prompt)
+	return m.confirmFooter(prompt)
 }
 
 func (m model) viewStatusMessage() string {
@@ -111,6 +111,8 @@ func (m model) formFooter(label, help string) string {
 		helpStyle.Render(help)
 }
 
-func confirmFooter(label string) string {
-	return promptFooter(label, "y/enter: delete | n/esc: cancel")
+func (m model) confirmFooter(label string) string {
+	return promptFooter(label, m.help.ShortHelpView([]key.Binding{
+		keys.ConfirmDelete, keys.CancelDelete, keys.Quit,
+	}))
 }
