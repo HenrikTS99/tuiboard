@@ -6,7 +6,7 @@ import (
 )
 
 func (k KeyMap) ShortHelp() []key.Binding {
-	return []key.Binding{k.BoardPicker, k.Help, k.Quit}
+	return []key.Binding{k.Help, k.Quit}
 }
 
 //
@@ -76,6 +76,16 @@ func (m model) helpView() string {
 			row(
 				mergedHelp("h/j/k/l", "move", keys.Up, keys.Down, keys.Left, keys.Right),
 				keys.JumpColumn, keys.BoardPicker, keys.Help, keys.Quit,
+			),
+		)
+	case modeColorColumn:
+		return lipgloss.JoinVertical(lipgloss.Left,
+			row(
+				mergedHelp("j/k", "move", keys.Up, keys.Down),
+				keys.Cancel, keys.Confirm,
+			),
+			row(
+				keys.Help, keys.Quit,
 			),
 		)
 	}

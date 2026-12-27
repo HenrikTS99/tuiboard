@@ -12,14 +12,21 @@ type KeyMap struct {
 	SetSpaceTarget, SetBackspaceTarget,
 	SendToSpaceTarget, SendToBackspaceTarget,
 	BoardPicker,
-	Help key.Binding
+	Help,
+	Cancel, Confirm key.Binding
 }
 
 var keys = KeyMap{
+	// common
 	Quit: key.NewBinding(
 		key.WithKeys("q", "ctrl+c"),
 		key.WithHelp("q/ctrl+c", "quit"),
 	),
+	Help: key.NewBinding(
+		key.WithKeys("?"),
+		key.WithHelp("?", "help"),
+	),
+
 	// select task
 	Up: key.NewBinding(
 		key.WithKeys("k", "up"),
@@ -90,6 +97,7 @@ var keys = KeyMap{
 		key.WithKeys("d"),
 		key.WithHelp("d", "delete task"),
 	),
+
 	// add, rename, collapse, delete columns
 	AddColumn: key.NewBinding(
 		key.WithKeys("c"),
@@ -135,8 +143,14 @@ var keys = KeyMap{
 		key.WithKeys("b"),
 		key.WithHelp("b", "boards"),
 	),
-	Help: key.NewBinding(
-		key.WithKeys("?"),
-		key.WithHelp("?", "help"),
+
+	// color picker
+	Confirm: key.NewBinding(
+		key.WithKeys("enter"),
+		key.WithHelp("enter", "confirm"),
+	),
+	Cancel: key.NewBinding(
+		key.WithKeys("esc"),
+		key.WithHelp("esc", "cancel"),
 	),
 }
