@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+
+	"charm.land/bubbles/v2/key"
 )
 
 func (m model) footerView() string {
@@ -56,7 +58,12 @@ func (m model) moveTaskFooter() string {
 	taskName := m.board().Columns[m.colIndex].Tasks[m.taskIndex].Title
 	return promptFooter(
 		fmt.Sprintf("Move task '%s' to column 1-%d", taskName, limit),
-		fmt.Sprintf("1-%d: move  Esc: cancel", limit))
+		m.help.ShortHelpView([]key.Binding{
+			mergedHelp(fmt.Sprintf("1-%d", limit), "move", keys.JumpColumn),
+			keys.Cancel,
+			keys.Quit,
+		}),
+	)
 }
 
 func (m model) deleteColumnFooter() string {

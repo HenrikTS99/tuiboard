@@ -1,22 +1,20 @@
 package main
 
 import (
+	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 )
 
 func (m model) updateMoveTask(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	s := msg.String()
-	switch s {
-	case "ctrl+c":
-		return m, tea.Quit
-	case "esc":
+	switch {
+	case key.Matches(msg, keys.Cancel):
 		m.mode = modeNormal
 		return m, nil
-	case "m": // so you can hold m
+	case key.Matches(msg, keys.MoveTaskMode):
 		return m, nil
-	}
 	// get number input as int, move task if possible
-	if len(s) == 1 && s[0] >= '1' && s[0] <= '9' {
+	case key.Matches(msg, keys.JumpColumn):
 		target := int(s[0] - '1')
 		if col, task, ok := m.board().moveTaskToColumn(m.colIndex, m.taskIndex, target); ok {
 			m.colIndex, m.taskIndex = col, task
