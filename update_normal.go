@@ -131,7 +131,7 @@ func (m model) updateNormal(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case key.Matches(msg, keys.AddColumn):
 		return m, m.openInput(modeAddColumn, "", "Column title")
 	// rename column
-	case key.Matches(msg, keys.RenameColumn):
+	case key.Matches(msg, keys.Rename):
 		if len(m.board().Columns) == 0 {
 			return m, nil
 		}

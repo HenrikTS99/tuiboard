@@ -1,6 +1,8 @@
 package main
 
 import (
+	"fmt"
+
 	"charm.land/bubbles/v2/key"
 	"charm.land/lipgloss/v2"
 )
@@ -29,7 +31,7 @@ func (k KeyMap) FullHelp() [][]key.Binding {
 			k.MoveTaskUp, k.MoveTaskDown, k.MoveTaskLeft, k.MoveTaskRight,
 		},
 		{
-			k.AddColumn, k.RenameColumn, k.ToggleCollapse, k.ColorColumn, k.DeleteColumn,
+			k.AddColumn, k.Rename, k.ToggleCollapse, k.ColorColumn, k.DeleteColumn,
 			k.MoveColumnLeft, k.MoveColumnRight,
 		},
 		{
@@ -66,7 +68,7 @@ func (m model) helpView() string {
 				keys.AdvanceTask, keys.MoveTaskMode,
 			),
 			"columns: "+row(
-				mergedHelp("c/r/x/C/D", "new/rename/collapse/color/delete", keys.AddColumn, keys.RenameColumn, keys.ToggleCollapse, keys.ColorColumn, keys.DeleteColumn),
+				mergedHelp("c/r/x/C/D", "new/rename/collapse/color/delete", keys.AddColumn, keys.Rename, keys.ToggleCollapse, keys.ColorColumn, keys.DeleteColumn),
 				mergedHelp("</>", "move column", keys.MoveColumnLeft, keys.MoveColumnRight),
 			),
 			"targets: "+row(
@@ -88,6 +90,22 @@ func (m model) helpView() string {
 				keys.Help, keys.Quit,
 			),
 		)
+	case modeBoardPicker:
+		return lipgloss.JoinVertical(lipgloss.Left,
+			row(
+				mergedHelp("j/k", "move", keys.Up, keys.Down),
+				mergedHelp(
+					fmt.Sprintf("1-%d/enter", min(len(m.recentBoardIndexes()), recentLimit)),
+					"select", keys.SelectRecentBoard, keys.Confirm),
+				keys.ToggleArchive, keys.ToggleShowArchived,
+			),
+			row(
+				keys.AddBoard, keys.Rename, keys.DeleteBoard,
+				mergedHelp("esc", "close", keys.Cancel),
+			),
+			row(keys.Help, keys.Quit),
+		)
+
 	}
 	return ""
 }

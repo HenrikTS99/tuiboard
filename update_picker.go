@@ -3,6 +3,7 @@ package main
 import (
 	"slices"
 
+	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -12,14 +13,12 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 	visible := m.visibleBoardIndexes()
 	pos := slices.Index(visible, m.pickerIndex)
-	switch s {
-	case "esc":
+	switch {
+	case key.Matches(msg, keys.Cancel):
 		m.mode = modeNormal
 		return m, nil
-	case "ctrl+c":
-		return m, tea.Quit
 
-	case "enter":
+	case key.Matches(msg, keys.Confirm):
 		if ok := m.ensurePickerSelection(); !ok {
 			return m, nil
 		}
@@ -29,7 +28,7 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 
-	case "up", "k":
+	case key.Matches(msg, keys.Up):
 		if len(visible) == 0 {
 			return m, nil
 		}
@@ -39,7 +38,7 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			pos = len(visible) - 1
 		}
 		m.pickerIndex = visible[pos]
-	case "down", "j":
+	case key.Matches(msg, keys.Down):
 		if len(visible) == 0 {
 			return m, nil
 		}
@@ -50,10 +49,10 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 		m.pickerIndex = visible[pos]
 
-	case "a":
+	case key.Matches(msg, keys.AddBoard):
 		return m, m.openInput(modeAddBoard, "", "Board title")
 
-	case "r":
+	case key.Matches(msg, keys.Rename):
 		if ok := m.ensurePickerSelection(); !ok {
 			return m, nil
 		}
@@ -61,7 +60,7 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			modeRenameBoard, m.boards[m.pickerIndex].Title,
 			"Board title")
 	// toggle archive
-	case "x":
+	case key.Matches(msg, keys.ToggleArchive):
 		if ok := m.ensurePickerSelection(); !ok {
 			return m, nil
 		}
@@ -70,13 +69,13 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.persist()
 		}
 	// toggle show archived
-	case "v":
+	case key.Matches(msg, keys.ToggleShowArchived):
 		m.showArchived = !m.showArchived
 		if !m.showArchived {
 			m.clampPickerSelection()
 		}
 
-	case "d":
+	case key.Matches(msg, keys.DeleteBoard):
 		if ok := m.ensurePickerSelection(); !ok {
 			return m, nil
 		}
@@ -85,8 +84,8 @@ func (m model) updateBoardPicker(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		m.mode = modeConfirmDeleteBoard
-	}
-	if len(s) == 1 && s[0] >= '1' && s[0] <= '9' {
+
+	case key.Matches(msg, keys.SelectRecentBoard):
 		boardIndexes := m.recentBoardIndexes()
 		target := int(s[0] - '1')
 		if target < len(boardIndexes) {

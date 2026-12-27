@@ -28,11 +28,6 @@ func (m model) footerView() string {
 	case modeConfirmDeleteColumn:
 		content = m.deleteColumnFooter()
 
-	// boards
-	case modeBoardPicker:
-		content = helpStyle.Render(fmt.Sprintf(
-			"j/k: move  1-%d/enter: select  x: archive  v: archived  a: new  r: rename  d: delete  esc: close",
-			min(len(m.recentBoardIndexes()), recentLimit)))
 	case modeAddBoard:
 		content = m.formFooter("New board:")
 	case modeRenameBoard:
